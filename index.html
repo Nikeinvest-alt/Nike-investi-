@@ -540,6 +540,8 @@ button:disabled{cursor:not-allowed;opacity:.55;filter:saturate(.6)}
 .member-identity{display:flex;align-items:center;gap:14px}.member-avatar{width:58px;height:58px;border-radius:19px;background:linear-gradient(145deg,#dfff52,#b8e83b);display:grid;place-items:center;font-size:24px;font-weight:950;color:#164b31;flex:none}.member-tag{font-size:9px;letter-spacing:1.2px;font-weight:900;color:#26804d;display:inline-block;margin-top:6px}.account-actions-card{padding:8px 14px}.account-action{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 2px;background:#fff;border-bottom:1px solid #eef1ed;min-height:68px;color:var(--ink)}.account-action:last-of-type{border-bottom:0}.account-action-ico{width:42px;height:42px;border-radius:14px;background:#eef7e8;color:#176b43;display:grid;place-items:center;font-size:20px;flex:none}.account-action span:nth-child(2){display:flex;flex-direction:column;gap:3px;flex:1}.account-action b{font-size:13px}.account-action small{font-size:11px;color:#879189}.account-action i{font-style:normal;color:#9aa39c;font-size:24px}
 .admin-shell{background:#f2f5f1}.admin-head{padding:14px 18px}.admin-wrap{max-width:900px;padding:18px 16px 34px}.admin-hero{padding:20px;border-radius:20px;color:white;background:linear-gradient(110deg,rgba(8,43,27,.94),rgba(8,43,27,.35)),url('https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80') center/cover;margin-bottom:18px;min-height:132px;display:flex;flex-direction:column;justify-content:flex-end}.admin-hero p{color:rgba(255,255,255,.78)}.admin-stat,.admin-item{border:1px solid #e9eee7;border-radius:18px;box-shadow:var(--shadow)}.admin-stat strong{font-size:clamp(20px,5vw,26px);overflow-wrap:anywhere}.admin-tabs{justify-content:flex-start}.admin-tabs button{min-width:74px;min-height:56px;border-radius:14px}.admin-actions button{min-height:46px;border-radius:12px}.admin-field{min-width:0}
 .modal{border-radius:24px 24px 0 0}.dialog{border-radius:22px}.dialog-head{background:#f0f8df}.welcome-dialog{padding:20px 18px 18px;max-width:370px}.welcome-mark{width:54px;height:54px;border-radius:18px;background:#eaffad;color:#164d31;display:grid;place-items:center;font-weight:950;font-size:19px;margin:18px auto 10px}.welcome-dialog .dialog-head{background:transparent;font-size:20px}.welcome-dialog .dialog-body{padding:12px 20px 18px}.welcome-dialog .dialog-body strong{font-size:17px;color:#176b43}.welcome-dialog .dialog-body p{margin-top:8px}.welcome-actions{display:grid;gap:8px}.welcome-telegram{min-height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;text-decoration:none;background:#eef5fb;color:#17669b;font-size:13px;font-weight:800}
+.is-loading{opacity:.78!important;cursor:progress!important;filter:saturate(.8)}
+.is-loading:before{content:'';width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:-2px;animation:spin .7s linear infinite}
 .toast{bottom:calc(var(--nav-h) + 22px + var(--safe-bottom));border-radius:15px;box-shadow:0 10px 30px rgba(0,0,0,.16)}
 .loader-logo{background:linear-gradient(135deg,#0d1110 20%,#1da957);-webkit-background-clip:text;background-clip:text}
 @media(min-width:700px){body{padding:24px 0}.app{border-radius:28px;min-height:calc(100dvh - 48px)}.bottom-nav{bottom:24px;border-radius:0 0 28px 28px}.admin-tabs{left:50%;transform:translateX(-50%);width:min(900px,100%);border-radius:18px 18px 0 0}.client-shell{min-height:calc(100dvh - 48px)}}
@@ -1051,6 +1053,46 @@ function dialog(title, body) {
     ok.addEventListener('click', handler);
   });
 }
+async function copyText(value) {
+  const text = String(value || '').trim();
+  if (!text || text === '—') { toast('Aucune donnée à copier pour le moment'); return; }
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed'; area.style.opacity = '0';
+      document.body.appendChild(area); area.select();
+      const copied = document.execCommand('copy'); area.remove();
+      if (!copied) throw new Error('Copie non prise en charge');
+    }
+    toast('Copié dans le presse-papiers');
+  } catch (_) {
+    toast('Copie impossible sur cet appareil. Vous pouvez sélectionner : ' + text);
+  }
+}
+function bindBusyButton(id, handler, busyLabel) {
+  const button = $(id);
+  if (!button) return;
+  button.addEventListener('click', async () => {
+    if (button.disabled) return;
+    const original = button.innerHTML;
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    button.classList.add('is-loading');
+    if (busyLabel) button.textContent = busyLabel;
+    try { await handler(); }
+    finally {
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+      button.classList.remove('is-loading');
+      button.innerHTML = original;
+    }
+  });
+}
+
 function money(n) {
   const v = Number(n) || 0;
   return v.toLocaleString('fr-FR') + ' FCFA';
@@ -1650,7 +1692,7 @@ async function loadWalletActivity() {
   }
 }
 
-/* ---------- Navigation ----------
+/* ---------- Navigation ---------- */
 function showPage(name) {
   document.querySelectorAll('.client-shell .page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.bottom-nav .nav-item').forEach(n => n.classList.remove('active'));
@@ -2079,8 +2121,8 @@ document.addEventListener('DOMContentLoaded', () => {
     $('tabRegister').classList.add('active'); $('tabLogin').classList.remove('active');
     $('registerForm').classList.remove('hidden'); $('loginForm').classList.add('hidden');
   });
-  $('btnLogin').addEventListener('click', doLogin);
-  $('btnRegister').addEventListener('click', doRegister);
+  bindBusyButton('btnLogin', doLogin, 'Connexion…');
+  bindBusyButton('btnRegister', doRegister, 'Création…');
   $('btnLogout').addEventListener('click', doLogout);
   $('btnLogout2')?.addEventListener('click', doLogout);
   $('adminLogout')?.addEventListener('click', doLogout);
@@ -2107,7 +2149,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('payoutModal')?.addEventListener('click', (e) => {
     if (e.target === $('payoutModal')) $('payoutModal').classList.add('hidden');
   });
-  $('btnAddPayout')?.addEventListener('click', addPayoutAccount);
+  bindBusyButton('btnAddPayout', addPayoutAccount, 'Enregistrement…');
 
   $('countryBtnLogin').addEventListener('click', () => openCountryPicker('login'));
   $('countryBtnReg').addEventListener('click', () => openCountryPicker('register'));
@@ -2139,18 +2181,15 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Deposit / Withdraw
-  $('btnCreateDeposit')?.addEventListener('click', createDeposit);
-  $('btnCreateWithdraw')?.addEventListener('click', createWithdraw);
+  bindBusyButton('btnCreateDeposit', createDeposit, 'Envoi en cours…');
+  bindBusyButton('btnCreateWithdraw', createWithdraw, 'Envoi en cours…');
 
   // Referral copy
-  $('btnCopyCode')?.addEventListener('click', () => {
-    const c = $('refCode').textContent;
-    navigator.clipboard?.writeText(c).then(() => toast('Code copié')).catch(() => toast(c));
-  });
+  $('btnCopyCode')?.addEventListener('click', () => copyText($('refCode').textContent));
   $('btnCopyLink')?.addEventListener('click', () => {
     const c = $('refCode').textContent;
-    const link = location.origin + location.pathname + '?ref=' + encodeURIComponent(c);
-    navigator.clipboard?.writeText(link).then(() => toast('Lien copié')).catch(() => toast(link));
+    if (!c || c === '—') { toast('Votre code de parrainage est en cours de chargement'); return; }
+    copyText(location.origin + location.pathname + '?ref=' + encodeURIComponent(c));
   });
 
   // Support
