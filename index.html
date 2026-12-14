@@ -2,8 +2,10 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#dfff52">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<meta name="description" content="NIK — espace membre sécurisé.">
 <meta name="nik-app-version" content="1.1.4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -507,6 +509,43 @@ button { cursor: pointer; touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ===== NIK ANDROID DESIGN SYSTEM · refresh ===== */
+:root{--lime:#dfff52;--lime-dark:#c8e63a;--green:#176b43;--green-dark:#105535;--ink:#101713;--muted:#758078;--bg:#f3f6f2;--line:#e6ebe5;--radius:22px;--shadow:0 8px 26px rgba(17,46,28,.065);--nav-h:76px}
+body{background:#e9eee9}
+.app{max-width:560px;overflow-x:hidden;background:var(--bg);box-shadow:0 0 70px rgba(12,32,19,.12)}
+.topbar{height:64px;padding:0 20px;box-shadow:0 2px 12px rgba(0,0,0,.035);border:0}
+.topbar-logo{font-size:25px;letter-spacing:-1.6px;font-weight:950}
+.topbar-logo:after{content:'  ESPACE MEMBRE';font-size:9px;letter-spacing:1.4px;color:#8b958e;vertical-align:middle;margin-left:7px;font-weight:800}
+.icon-btn{width:44px;height:44px;background:#f1f5ef;border:1px solid #e9eee8;font-size:19px;transition:transform .16s,background .16s}
+button{min-height:42px;transition:transform .16s ease,box-shadow .18s ease,background .18s ease}
+button:active{transform:scale(.97)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(29,169,87,.28);outline-offset:2px}
+button:disabled{cursor:not-allowed;opacity:.55;filter:saturate(.6)}
+.home-header{padding:22px 20px 12px;background:var(--bg);border:0}
+.greet{font-size:13px;color:#748078}.greet strong{font-size:25px;letter-spacing:-.7px;margin-top:5px}.welcome-caption{display:block;font-size:12px;color:#7d8981;margin-top:5px;font-weight:500}
+.nik-photo-banner{margin:8px 16px 14px;height:178px;border-radius:24px;overflow:hidden;position:relative;background:#173e2a center/cover no-repeat;box-shadow:var(--shadow)}
+.home-photo-banner{background-image:linear-gradient(90deg,rgba(4,20,12,.7),rgba(4,20,12,.04)),url('https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=85')}
+.banner-copy{position:absolute;left:20px;bottom:18px;color:#fff;display:flex;flex-direction:column;gap:6px}.banner-copy span{font-size:10px;letter-spacing:1.7px;font-weight:900;color:var(--lime)}.banner-copy strong{font-size:22px;line-height:1.15;max-width:230px}
+.wallet-row{gap:12px;padding:8px 16px 14px}.wallet-card{border:0;border-radius:21px;padding:19px 12px;box-shadow:var(--shadow);min-width:0}.wallet-card:first-child{background:linear-gradient(145deg,#124b34,#1d6848)}.wallet-card:first-child .label,.wallet-card:first-child .sub{color:rgba(255,255,255,.72)}.wallet-card:first-child .amount{color:#baff75}.wallet-card:nth-child(2){background:linear-gradient(145deg,#e6ff62,#c9ed38)}.wallet-card:nth-child(2) .amount{color:#175b39}.wallet-card:nth-child(2) .label,.wallet-card:nth-child(2) .sub{color:#52643d}.wallet-card .amount{font-size:clamp(16px,4.3vw,22px);overflow-wrap:anywhere}
+.quick-grid{padding:8px 16px 18px;gap:8px}.quick-item{min-height:90px;border-radius:18px;background:#fff;box-shadow:var(--shadow);font-size:12px;gap:8px}.quick-item .qico{width:44px;height:44px;border-radius:15px;background:#edf7e9;color:var(--green);font-size:21px}
+.section{padding:12px 16px 22px}.section-title{font-size:18px;letter-spacing:-.3px;margin-bottom:14px}
+.activity-card,.history-item{border-radius:16px;border:1px solid #edf1ec;box-shadow:0 4px 16px rgba(16,40,24,.045);padding:15px}
+.service-page{padding:14px 16px 28px}.service-hero{height:174px;border-radius:22px;margin-bottom:16px;padding:20px;background-color:#153f2b;background-position:center;background-size:cover;box-shadow:var(--shadow)}.service-hero:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,25,14,.72),rgba(5,25,14,.06))}.service-hero strong{font-size:25px;letter-spacing:-.5px;text-shadow:0 2px 12px rgba(0,0,0,.18)}
+.hero-wallet{background-image:url('https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1100&q=85')}.hero-team{background-image:url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1100&q=85')}.hero-account{background-image:url('https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1100&q=85')}.hero-deposit{background-image:url('https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=1100&q=85')}.hero-withdraw{background-image:url('https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=1100&q=85')}
+.form-card,.ref-code-box{border:1px solid #edf1ec;border-radius:21px;padding:18px;box-shadow:var(--shadow)}.form-card h3{font-size:16px;letter-spacing:-.2px}
+.input,.field,.admin-field{border:1.5px solid #e1e9e1;border-radius:14px;background:#fbfdfb;min-height:52px}.primary-btn{min-height:54px;border-radius:16px;background:linear-gradient(135deg,#1b8050,#17633f);box-shadow:0 7px 16px rgba(23,107,67,.16)}.secondary-btn{min-height:50px;border-radius:15px}.btn{min-height:54px;border-radius:16px}.btn-lime{background:var(--lime);color:#132016}.btn-dark{background:#0c100e;color:var(--lime);border:1.5px solid var(--lime)}
+.plan-card{grid-template-columns:118px minmax(0,1fr);gap:14px;padding:12px;border-radius:20px;border:1px solid #edf1ec;box-shadow:var(--shadow)}.plan-img{height:124px;min-height:124px;border-radius:15px;overflow:hidden;background:#e7eee6}.plan-img img{width:100%;height:100%;object-fit:cover;display:block}.plan-img.photo-fallback{background:linear-gradient(145deg,#174a31,#c5e948)}.plan-body{min-width:0}.plan-body h3{font-size:15px}.plan-meta{line-height:1.6}.buy-btn{min-height:42px;padding:10px 16px;border-radius:13px;background:var(--lime);box-shadow:none}.plan-tabs{padding:14px 16px 5px}.plan-tab{min-height:46px;border-radius:14px}
+.bottom-nav{width:min(560px,100%);height:calc(var(--nav-h) + var(--safe-bottom));padding:6px 7px var(--safe-bottom);box-shadow:0 -8px 24px rgba(17,46,28,.055);border:0}.nav-item{font-size:10px;gap:5px;border-radius:16px;margin:3px 2px}.nav-item .nico{font-size:21px}.nav-item.active{background:#eff8df;color:#185c3a}.nav-item.active .nico{transform:none}
+.member-identity{display:flex;align-items:center;gap:14px}.member-avatar{width:58px;height:58px;border-radius:19px;background:linear-gradient(145deg,#dfff52,#b8e83b);display:grid;place-items:center;font-size:24px;font-weight:950;color:#164b31;flex:none}.member-tag{font-size:9px;letter-spacing:1.2px;font-weight:900;color:#26804d;display:inline-block;margin-top:6px}.account-actions-card{padding:8px 14px}.account-action{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 2px;background:#fff;border-bottom:1px solid #eef1ed;min-height:68px;color:var(--ink)}.account-action:last-of-type{border-bottom:0}.account-action-ico{width:42px;height:42px;border-radius:14px;background:#eef7e8;color:#176b43;display:grid;place-items:center;font-size:20px;flex:none}.account-action span:nth-child(2){display:flex;flex-direction:column;gap:3px;flex:1}.account-action b{font-size:13px}.account-action small{font-size:11px;color:#879189}.account-action i{font-style:normal;color:#9aa39c;font-size:24px}
+.admin-shell{background:#f2f5f1}.admin-head{padding:14px 18px}.admin-wrap{max-width:900px;padding:18px 16px 34px}.admin-hero{padding:20px;border-radius:20px;color:white;background:linear-gradient(110deg,rgba(8,43,27,.94),rgba(8,43,27,.35)),url('https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80') center/cover;margin-bottom:18px;min-height:132px;display:flex;flex-direction:column;justify-content:flex-end}.admin-hero p{color:rgba(255,255,255,.78)}.admin-stat,.admin-item{border:1px solid #e9eee7;border-radius:18px;box-shadow:var(--shadow)}.admin-stat strong{font-size:clamp(20px,5vw,26px);overflow-wrap:anywhere}.admin-tabs{justify-content:flex-start}.admin-tabs button{min-width:74px;min-height:56px;border-radius:14px}.admin-actions button{min-height:46px;border-radius:12px}.admin-field{min-width:0}
+.modal{border-radius:24px 24px 0 0}.dialog{border-radius:22px}.dialog-head{background:#f0f8df}.welcome-dialog{padding:20px 18px 18px;max-width:370px}.welcome-mark{width:54px;height:54px;border-radius:18px;background:#eaffad;color:#164d31;display:grid;place-items:center;font-weight:950;font-size:19px;margin:18px auto 10px}.welcome-dialog .dialog-head{background:transparent;font-size:20px}.welcome-dialog .dialog-body{padding:12px 20px 18px}.welcome-dialog .dialog-body strong{font-size:17px;color:#176b43}.welcome-dialog .dialog-body p{margin-top:8px}.welcome-actions{display:grid;gap:8px}.welcome-telegram{min-height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;text-decoration:none;background:#eef5fb;color:#17669b;font-size:13px;font-weight:800}
+.toast{bottom:calc(var(--nav-h) + 22px + var(--safe-bottom));border-radius:15px;box-shadow:0 10px 30px rgba(0,0,0,.16)}
+.loader-logo{background:linear-gradient(135deg,#0d1110 20%,#1da957);-webkit-background-clip:text;background-clip:text}
+@media(min-width:700px){body{padding:24px 0}.app{border-radius:28px;min-height:calc(100dvh - 48px)}.bottom-nav{bottom:24px;border-radius:0 0 28px 28px}.admin-tabs{left:50%;transform:translateX(-50%);width:min(900px,100%);border-radius:18px 18px 0 0}.client-shell{min-height:calc(100dvh - 48px)}}
+@media(max-width:390px){.plan-card{grid-template-columns:92px minmax(0,1fr);gap:10px}.plan-img{height:112px;min-height:112px}.plan-footer{align-items:flex-start;gap:6px;flex-direction:column}.quick-item{font-size:10px}.service-hero{height:150px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+
 </style>
 </head>
 <body>
@@ -588,7 +627,10 @@ button { cursor: pointer; touch-action: manipulation; }
     <!-- HOME -->
     <div class="page active" id="page-home">
       <div class="home-header">
-        <div class="greet">Bonjour 👋<strong id="homeName">Membre</strong></div>
+        <div class="greet">Bonjour 👋<strong id="homeName">Membre</strong><span class="welcome-caption">Ravi de vous retrouver dans votre espace NIK.</span></div>
+      </div>
+      <div class="nik-photo-banner home-photo-banner" role="img" aria-label="Collection de chaussures sportives">
+        <div class="banner-copy"><span>BIENVENUE CHEZ NIK</span><strong>Avancez à votre rythme.</strong></div>
       </div>
       <div class="wallet-row">
         <div class="wallet-card">
@@ -627,7 +669,7 @@ button { cursor: pointer; touch-action: manipulation; }
     <!-- WALLET / HISTORY -->
     <div class="page" id="page-wallet">
       <div class="service-page">
-        <div class="service-hero"><strong>Portefeuille</strong></div>
+        <div class="service-hero hero-wallet"><strong>Portefeuille</strong></div>
         <div class="form-card">
           <h3>Soldes</h3>
           <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:12px">
@@ -649,7 +691,7 @@ button { cursor: pointer; touch-action: manipulation; }
     <!-- REFERRAL -->
     <div class="page" id="page-referral">
       <div class="service-page">
-        <div class="service-hero" style="background:linear-gradient(135deg,#123c2a,#39b66b)"><strong>Parrainage</strong></div>
+        <div class="service-hero hero-team"><strong>Équipe &amp; parrainage</strong></div>
         <div class="ref-code-box">
           <div class="text-muted" style="font-size:12px;font-weight:700">Votre code</div>
           <div class="code" id="refCode">—</div>
@@ -680,13 +722,17 @@ button { cursor: pointer; touch-action: manipulation; }
     <!-- ACCOUNT -->
     <div class="page" id="page-account">
       <div class="service-page">
-        <div class="service-hero"><strong>Compte</strong></div>
-        <div class="form-card">
-          <h3 id="accName">—</h3>
-          <p class="text-muted" id="accPhone" style="font-size:13px">—</p>
+        <div class="service-hero hero-account"><strong>Mon compte</strong></div>
+        <div class="form-card member-identity">
+          <div class="member-avatar" id="memberAvatar">N</div>
+          <div><h3 id="accName">—</h3><p class="text-muted" id="accPhone" style="font-size:13px">—</p><span class="member-tag">MEMBRE NIK</span></div>
         </div>
-        <div class="form-card">
-          <button class="primary-btn" data-go="deposit" style="margin-top:0">Effectuer un dépôt</button>
+        <div class="form-card account-actions-card">
+          <button class="account-action" id="btnAbout"><span class="account-action-ico">ⓘ</span><span><b>À propos</b><small>Informations sur NIK</small></span><i>›</i></button>
+          <button class="account-action" id="btnPassword"><span class="account-action-ico">⌑</span><span><b>Mot de passe</b><small>Assistance pour la réinitialisation</small></span><i>›</i></button>
+          <button class="account-action" data-open-payout><span class="account-action-ico">▣</span><span><b>Comptes de retrait</b><small>Gérer vos moyens de réception</small></span><i>›</i></button>
+          <button class="account-action" id="btnAccountSupport"><span class="account-action-ico">☏</span><span><b>Service client</b><small>Chat NIK et Telegram</small></span><i>›</i></button>
+          <button class="primary-btn" data-go="deposit" style="margin-top:10px">Effectuer un dépôt</button>
           <button class="secondary-btn" data-go="withdraw">Demander un retrait</button>
           <button class="secondary-btn" id="btnPayoutAccounts" style="background:#edf2e9">Comptes de réception</button>
           <button class="secondary-btn" id="btnSupport2" style="background:#111;color:var(--lime)">💬 Assistance</button>
@@ -700,7 +746,7 @@ button { cursor: pointer; touch-action: manipulation; }
     <!-- DEPOSIT (service page) -->
     <div class="page" id="page-deposit">
       <div class="service-page">
-        <div class="service-hero nik-hero-recharge"><strong>Dépôt</strong></div>
+        <div class="service-hero hero-deposit"><strong>Dépôt</strong></div>
         <div class="form-card" id="depositFormCard">
           <h3>Nouvelle demande</h3>
           <label class="label">Montant (FCFA)</label>
@@ -726,7 +772,7 @@ button { cursor: pointer; touch-action: manipulation; }
     <!-- WITHDRAW -->
     <div class="page" id="page-withdraw">
       <div class="service-page">
-        <div class="service-hero"><strong>Retrait</strong></div>
+        <div class="service-hero hero-withdraw"><strong>Retrait</strong></div>
         <div class="form-card">
           <h3>Solde disponible</h3>
           <div class="amount" style="font-size:28px;font-weight:900;color:var(--green)" id="witAvailable">— FCFA</div>
@@ -762,7 +808,7 @@ button { cursor: pointer; touch-action: manipulation; }
     <header class="admin-head">
       <div>
         <strong>NIK · Admin</strong>
-        <div class="sub">CENTRE DE CONTRÔLE</div>
+        <div class="sub">CENTRE DE CONTRÔLE · NIK</div>
       </div>
       <button class="btn btn-lime" style="width:auto;height:40px;padding:0 16px;font-size:13px" id="adminLogout">Déconnexion</button>
     </header>
@@ -879,6 +925,16 @@ button { cursor: pointer; touch-action: manipulation; }
         <input class="admin-field" id="clientChatInput" placeholder="Votre message…" style="margin:0;flex:1">
         <button type="submit" class="primary-btn" style="width:auto;height:44px;padding:0 16px;margin:0">➤</button>
       </form>
+    </div>
+  </div>
+
+  <!-- WELCOME DIALOG -->
+  <div class="dialog-back hidden" id="welcomeDialog" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="dialog welcome-dialog">
+      <div class="welcome-mark">NIK</div>
+      <div class="dialog-head" id="welcomeTitle">Bienvenue chez NIK</div>
+      <div class="dialog-body"><strong id="welcomeName">Bonjour !</strong><p>Votre espace membre est prêt. Retrouvez vos soldes, vos plans et votre équipe depuis le menu.</p></div>
+      <div class="dialog-actions welcome-actions"><a href="https://t.me/Nik95558" target="_blank" rel="noopener" class="welcome-telegram">✈ Assistance Telegram</a><button class="primary-btn" id="welcomeOk" style="height:46px">OK, continuer</button></div>
     </div>
   </div>
 
@@ -1195,6 +1251,9 @@ async function onAuthSuccess(session) {
     $('clientShell').classList.remove('hidden');
     $('adminShell').classList.add('hidden');
     await loadClientHome();
+    const firstName = (currentUser?.user_metadata?.full_name || currentUser?.email?.split('@')[0] || 'Membre').trim().split(/\s+/)[0];
+    $('welcomeName').textContent = 'Bonjour ' + firstName + ' 👋';
+    $('welcomeDialog').classList.remove('hidden');
   }
 }
 
@@ -1230,9 +1289,11 @@ async function loadClientHome() {
   const name = currentUser?.user_metadata?.full_name || currentUser?.email?.split('@')[0] || 'Membre';
   $('homeName').textContent = name;
   $('accName').textContent = name;
+  $('memberAvatar').textContent = (name.trim()[0] || 'N').toUpperCase();
   $('accPhone').textContent = currentUser?.user_metadata?.phone || currentUser?.email || '';
   await loadBalances();
   await loadPlans();
+  await loadWalletActivity();
   try { await nikApi('touch_member_activity', {}); } catch (_) {}
 }
 
@@ -1250,9 +1311,15 @@ async function loadPlans() {
       box.innerHTML = '<div class="empty-state"><div class="ico">⭐</div><p>Aucun plan disponible</p></div>';
       return;
     }
-    box.innerHTML = plans.map(p => `
+    const planPhotos = [
+      'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=500&q=82',
+      'https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=500&q=82',
+      'https://images.unsplash.com/photo-1495555961986-6d4c1ecb7be3?auto=format&fit=crop&w=500&q=82',
+      'https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=500&q=82'
+    ];
+    box.innerHTML = plans.map((p, idx) => `
       <article class="plan-card">
-        <div class="plan-img">${esc(p.name?.slice(0, 3) || 'VIP')}</div>
+        <div class="plan-img"><img src="${planPhotos[idx % planPhotos.length]}" alt="Chaussure sportive — ${esc(p.name)}" loading="lazy" onerror="this.closest('.plan-img').classList.add('photo-fallback');this.remove()"></div>
         <div class="plan-body">
           <h3>${esc(p.name)}</h3>
           <div class="plan-meta">
@@ -1560,10 +1627,12 @@ async function loadWalletActivity() {
     (invs.data || []).forEach(i => items.push({ t: i.created_at, label: 'Invest. ' + (i.plans?.name || ''), amount: i.plans?.price, status: i.status }));
     items.sort((a, b) => new Date(b.t) - new Date(a.t));
     if (!items.length) {
-      box.innerHTML = '<div class="empty-state"><div class="ico">📜</div><p>Aucune opération</p></div>';
+      const empty = '<div class="empty-state"><div class="ico">📜</div><p>Aucune opération</p></div>';
+      box.innerHTML = empty;
+      const homeBox = $('homeActivity'); if (homeBox) homeBox.innerHTML = empty;
       return;
     }
-    box.innerHTML = items.slice(0, 20).map(x => `
+    const markup = items.slice(0, 20).map(x => `
       <div class="history-item">
         <div class="info">
           <strong>${esc(x.label)} · ${money(x.amount)}</strong>
@@ -1572,12 +1641,16 @@ async function loadWalletActivity() {
         <span class="status-pill ${esc(x.status)}">${esc(x.status)}</span>
       </div>
     `).join('');
+    box.innerHTML = markup;
+    const homeBox = $('homeActivity');
+    if (homeBox) homeBox.innerHTML = markup || '<div class="empty-state">Aucune activité récente</div>';
   } catch (e) {
     box.innerHTML = `<p class="text-muted">${esc(e.message)}</p>`;
+    const homeBox = $('homeActivity'); if (homeBox) homeBox.innerHTML = `<p class="text-muted">${esc(e.message)}</p>`;
   }
 }
 
-/* ---------- Navigation ---------- */
+/* ---------- Navigation ----------
 function showPage(name) {
   document.querySelectorAll('.client-shell .page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.bottom-nav .nav-item').forEach(n => n.classList.remove('active'));
@@ -1585,6 +1658,7 @@ function showPage(name) {
   if (page) page.classList.add('active');
   const nav = document.querySelector(`.bottom-nav .nav-item[data-page="${name}"]`);
   if (nav) nav.classList.add('active');
+  document.querySelectorAll('.bottom-nav .nav-item').forEach(n => n.setAttribute('aria-current', n === nav ? 'page' : 'false'));
 
   if (name === 'plans') loadPlans();
   if (name === 'wallet') { loadBalances(); loadWalletActivity(); }
@@ -2023,6 +2097,12 @@ document.addEventListener('DOMContentLoaded', () => {
     $('btnInstallApp')?.classList.add('hidden');
   });
   $('btnPayoutAccounts')?.addEventListener('click', openPayoutModal);
+  document.querySelectorAll('[data-open-payout]').forEach(btn => btn.addEventListener('click', openPayoutModal));
+  $('welcomeOk')?.addEventListener('click', () => $('welcomeDialog').classList.add('hidden'));
+  $('welcomeDialog')?.addEventListener('click', e => { if (e.target === $('welcomeDialog')) $('welcomeDialog').classList.add('hidden'); });
+  $('btnAbout')?.addEventListener('click', () => dialog('À propos de NIK', 'NIK — votre espace membre pour consulter vos soldes, découvrir les plans disponibles, suivre vos opérations et développer votre équipe. Les opérations financières sont traitées par les services sécurisés de la plateforme.'));
+  $('btnPassword')?.addEventListener('click', doForgotPassword);
+  $('btnAccountSupport')?.addEventListener('click', () => $('supportChooser').classList.remove('hidden'));
   $('btnClosePayout')?.addEventListener('click', () => $('payoutModal').classList.add('hidden'));
   $('payoutModal')?.addEventListener('click', (e) => {
     if (e.target === $('payoutModal')) $('payoutModal').classList.add('hidden');
