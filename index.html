@@ -576,6 +576,38 @@ button:disabled { cursor: not-allowed; opacity: .55; filter: saturate(.7); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* NIK — assistant de dépôt multi-étapes */
+.nik-deposit-wizard{display:grid;gap:10px}
+.nik-wiz-progress{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:2px 0 8px}
+.nik-wiz-dot{height:32px;border-radius:10px;background:#e8eee8;color:#7a877d;display:grid;place-items:center;font-size:12px;font-weight:900}
+.nik-wiz-dot.active{background:var(--lime);color:#173b25;box-shadow:0 3px 10px rgba(23,107,67,.12)}
+.nik-wiz-step{display:none;min-width:0}
+.nik-wiz-step.active{display:block;animation:pageIn .22s ease}
+.nik-wiz-step .text-muted{font-size:12px;line-height:1.5;margin-bottom:12px}
+.nik-wiz-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px;align-items:stretch}
+.nik-wiz-actions>*{width:100%;min-width:0;margin:0;min-height:48px}
+.nik-wiz-actions:has(> :only-child){grid-template-columns:1fr}
+.nik-wiz-summary{display:grid;gap:9px;background:#f6faf4;border:1px solid #e4eee1;border-radius:14px;padding:13px}
+.nik-wiz-summary>div{display:flex;justify-content:space-between;gap:12px;font-size:12px}
+.nik-wiz-summary span{color:#718075}.nik-wiz-summary strong{text-align:right;overflow-wrap:anywhere}
+.nik-account-choice{width:100%;display:grid;grid-template-columns:1fr auto;gap:3px 8px;text-align:left;padding:13px;border:1.5px solid #e2eae1;border-radius:14px;background:#fff;margin:7px 0;color:var(--ink)}
+.nik-account-choice span{font-weight:800;text-align:right}.nik-account-choice small{grid-column:1/-1;color:var(--muted)}
+.nik-account-choice.selected{border-color:var(--green);background:#f0ffdf;box-shadow:0 0 0 2px #176b4315}
+.nik-payment-state{padding:13px;border-radius:14px;background:#f4f8f1;color:#31543d;font-size:13px;line-height:1.5;margin:10px 0}
+.nik-payment-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;background:#f7faf5;border-radius:14px;font-size:12px}
+.nik-payment-meta strong{grid-column:1/-1;font-size:20px;color:var(--green)}
+.nik-payment-link{display:flex;align-items:center;justify-content:center;min-height:58px;margin:12px 0;border-radius:16px;background:linear-gradient(135deg,#176b43,#0c3d28);color:#fff;text-decoration:none;font-weight:900;font-size:16px;box-shadow:0 6px 18px #176b4330}
+.nik-payment-countdown{font-size:34px;font-weight:950;letter-spacing:2px;text-align:center;color:#176b43;padding:8px}
+.nik-payment-expired{padding:12px;border-radius:12px;background:#fff0ed;color:#a12b21;font-size:13px;line-height:1.5}
+.nik-resume-btn{display:inline-flex;margin-top:8px;padding:9px 13px;border-radius:12px;background:#eaffad;color:#173b25;font-size:12px;font-weight:850}
+#nikDepositProofFile{margin:10px 0}
+@media(max-width:360px){.nik-wiz-actions{gap:6px}.nik-wiz-actions>*{font-size:12px;padding:10px 7px}.nik-wiz-dot{height:28px}}
+
+
+#payCountryChoices .op-chip,#payBankChoices .op-chip,#witAccountChoices .op-chip{min-width:0;justify-content:center;text-align:center;flex-direction:column;overflow-wrap:anywhere}
+#payCountryChoices .op-chip small,#witAccountChoices .op-chip small{font-size:10px;color:#738078;overflow-wrap:anywhere}
+#payCountryChoices .op-chip.selected,#payBankChoices .op-chip.selected,#witAccountChoices .op-chip.selected{border-color:var(--green);background:#efffd0}
 </style>
 </head>
 <body>
@@ -775,28 +807,52 @@ button:disabled { cursor: not-allowed; opacity: .55; filter: saturate(.7); }
     <div class="page" id="page-deposit">
       <div class="service-page">
         <div class="service-hero hero-deposit"><strong>Dépôt</strong></div>
-        <div class="form-card" id="depositFormCard">
-          <h3>Nouvelle demande</h3>
-          <p class="text-muted" style="font-size:12px;margin-bottom:10px;line-height:1.45">
-            1. Saisissez le montant · 2. Choisissez l’opérateur · 3. Créez la demande · 4. Recevez le lien de paiement (5 min) · 5. Envoyez votre preuve.
-          </p>
-          <label class="label">Montant (FCFA)</label>
-          <input class="input" id="depAmount" type="number" min="1000" step="100" placeholder="Ex. 5000" inputmode="numeric">
-
-          <label class="label">Pays</label>
-          <button type="button" class="picker-trigger" id="depCountryBtn">
-            <span id="depCountryLabel">🇨🇮 Côte d’Ivoire</span>
-            <span class="chev">▼</span>
-          </button>
-
-          <label class="label">Opérateur Mobile Money</label>
-          <div class="op-grid" id="depOpGrid"></div>
-          <input type="hidden" id="depProvider" value="orange">
-
-          <label class="label">Numéro de paiement</label>
-          <input class="input" id="depPhone" type="tel" placeholder="Numéro Mobile Money" inputmode="numeric">
-
-          <button class="primary-btn" id="btnCreateDeposit">Créer la demande</button>
+        <div class="nik-deposit-wizard" id="nikDepositWizard">
+          <div class="nik-wiz-progress" id="nikWizProgress">
+            <span class="nik-wiz-dot active" data-wiz-dot="1">1</span><span class="nik-wiz-dot" data-wiz-dot="2">2</span>
+            <span class="nik-wiz-dot" data-wiz-dot="3">3</span><span class="nik-wiz-dot" data-wiz-dot="4">4</span>
+            <span class="nik-wiz-dot" data-wiz-dot="5">5</span><span class="nik-wiz-dot" data-wiz-dot="6">6</span>
+          </div>
+          <section class="form-card nik-wiz-step active" data-wiz-step="1">
+            <h3>1 · Montant du dépôt</h3><p class="text-muted">Indiquez le montant que vous souhaitez déposer.</p>
+            <label class="label" for="depAmount">Montant (FCFA)</label>
+            <input class="input" id="depAmount" type="number" min="1000" step="100" placeholder="Ex. 5 000" inputmode="numeric">
+            <div class="nik-wiz-actions"><button class="primary-btn" type="button" onclick="window.nikDepositNext(1)">Continuer</button></div>
+          </section>
+          <section class="form-card nik-wiz-step" data-wiz-step="2">
+            <h3>2 · Choisir le pays</h3><p class="text-muted">Les moyens de paiement seront filtrés selon le pays.</p>
+            <button type="button" class="picker-trigger" id="depCountryBtn"><span id="depCountryLabel">🇨🇮 Côte d’Ivoire</span><span class="chev">▼</span></button>
+            <div class="nik-wiz-actions"><button class="secondary-btn" type="button" onclick="window.nikDepositBack(2)">Retour</button><button class="primary-btn" type="button" onclick="window.nikDepositNext(2)">Continuer</button></div>
+          </section>
+          <section class="form-card nik-wiz-step" data-wiz-step="3">
+            <h3>3 · Opérateur disponible</h3><p class="text-muted">Choisissez un opérateur réellement disponible dans le pays sélectionné.</p>
+            <div class="op-grid" id="depOpGrid"></div><input type="hidden" id="depProvider" value="">
+            <div class="nik-wiz-actions"><button class="secondary-btn" type="button" onclick="window.nikDepositBack(3)">Retour</button><button class="primary-btn" type="button" onclick="window.nikDepositNext(3)">Continuer</button></div>
+          </section>
+          <section class="form-card nik-wiz-step" data-wiz-step="4">
+            <h3>4 · Compte de réception</h3><p class="text-muted">Sélectionnez un compte déjà enregistré dans « Comptes de réception ».</p>
+            <div id="nikDepositAccounts"><div class="empty-state">Chargement des comptes…</div></div>
+            <div class="nik-wiz-actions"><button class="secondary-btn" type="button" onclick="window.nikDepositBack(4)">Retour</button><button class="primary-btn" type="button" onclick="window.nikDepositNext(4)">Continuer</button></div>
+            <button class="secondary-btn" type="button" onclick="openPayoutModal()">+ Ajouter un compte de réception</button>
+          </section>
+          <section class="form-card nik-wiz-step" data-wiz-step="5">
+            <h3>5 · Récapitulatif NIK</h3><p class="text-muted">Vérifiez les informations avant de créer votre demande.</p>
+            <div id="nikDepositSummary" class="nik-wiz-summary">—</div>
+            <div class="nik-wiz-actions"><button class="secondary-btn" type="button" onclick="window.nikDepositBack(5)">Retour</button><button class="primary-btn" type="button" id="btnCreateDeposit">Confirmer et continuer</button></div>
+          </section>
+          <section class="form-card nik-wiz-step" data-wiz-step="6">
+            <h3>6 · Paiement et suivi</h3>
+            <div id="nikDepositPayment">
+              <p class="nik-payment-state">Votre demande est créée. En attente de l’envoi du lien de paiement par l’administrateur.</p>
+              <div class="nik-payment-countdown hidden" id="nikPaymentCountdown">05:00</div>
+            </div>
+            <div id="nikDepositProofArea" class="hidden">
+              <p class="text-muted">Après avoir payé, joignez la capture de votre transaction (JPG, PNG ou WEBP, 5 Mo maximum).</p>
+              <input class="input" id="nikDepositProofFile" type="file" accept="image/jpeg,image/png,image/webp">
+              <button class="primary-btn" id="nikDepositProofBtn" type="button" onclick="window.nikDepositUploadProof()">Envoyer la preuve</button>
+            </div>
+            <div class="nik-wiz-actions"><button class="secondary-btn" type="button" onclick="window.nikDepositShowHistory()">Historique</button><button class="primary-btn" type="button" onclick="window.nikDepositReset()">Nouvelle demande</button></div>
+          </section>
         </div>
         <div class="form-card">
           <h3>Historique des dépôts</h3>
@@ -819,7 +875,7 @@ button:disabled { cursor: not-allowed; opacity: .55; filter: saturate(.7); }
           <label class="label">Montant (FCFA)</label>
           <input class="input" id="witAmount" type="number" min="1000" step="100" placeholder="Montant" inputmode="numeric">
           <label class="label">Compte de réception</label>
-          <select class="input" id="witAccount"><option value="">Chargement…</option></select>
+          <input type="hidden" id="witAccount" value=""><div class="op-grid" id="witAccountChoices"><div class="empty-state">Chargement…</div></div>
           <button class="primary-btn" id="btnCreateWithdraw">Envoyer la demande</button>
         </div>
         <div class="form-card">
@@ -1029,32 +1085,36 @@ button:disabled { cursor: not-allowed; opacity: .55; filter: saturate(.7); }
         <div class="form-card" style="margin-top:12px;box-shadow:none;border:1px solid var(--line)">
           <h3>Ajouter un compte</h3>
           <label class="label">Opérateur / Banque</label>
-          <select class="input" id="payBank">
-            <option value="Orange Money">Orange Money</option>
-            <option value="MTN MoMo">MTN MoMo</option>
-            <option value="Moov Money">Moov Money</option>
-            <option value="Wave">Wave</option>
-            <option value="Autre">Autre</option>
-          </select>
+          <input type="hidden" id="payBank" value="Orange Money">
+          <div class="op-grid" id="payBankChoices">
+            <button type="button" class="op-chip selected" data-bank="Orange Money">Orange Money</button>
+            <button type="button" class="op-chip" data-bank="MTN MoMo">MTN MoMo</button>
+            <button type="button" class="op-chip" data-bank="Moov Money">Moov Money</button>
+            <button type="button" class="op-chip" data-bank="Wave">Wave</button>
+            <button type="button" class="op-chip" data-bank="Free Money">Free Money</button>
+            <button type="button" class="op-chip" data-bank="Airtel Money">Airtel Money</button>
+            <button type="button" class="op-chip" data-bank="T-Money">T-Money</button>
+            <button type="button" class="op-chip" data-bank="Autre">Autre</button>
+          </div>
           <label class="label">Titulaire</label>
           <input class="input" id="payHolder" type="text" placeholder="Nom du titulaire" autocomplete="name">
           <label class="label">Numéro de compte</label>
           <input class="input" id="payAccount" type="tel" inputmode="numeric" placeholder="Numéro Mobile Money">
           <label class="label">Pays</label>
-          <select class="input" id="payCountry">
-            <option value="CI">Côte d’Ivoire</option>
-            <option value="SN">Sénégal</option>
-            <option value="ML">Mali</option>
-            <option value="BF">Burkina Faso</option>
-            <option value="GN">Guinée</option>
-            <option value="TG">Togo</option>
-            <option value="BJ">Bénin</option>
-            <option value="NE">Niger</option>
-            <option value="CM">Cameroun</option>
-            <option value="GA">Gabon</option>
-            <option value="CG">Congo</option>
-            <option value="FR">France</option>
-          </select>
+          <input type="hidden" id="payCountry" value="CI">
+          <div class="op-grid" id="payCountryChoices">
+            <button type="button" class="op-chip selected" data-country="CI">🇨🇮 Côte d’Ivoire</button>
+            <button type="button" class="op-chip" data-country="SN">🇸🇳 Sénégal</button>
+            <button type="button" class="op-chip" data-country="ML">🇲🇱 Mali</button>
+            <button type="button" class="op-chip" data-country="BF">🇧🇫 Burkina Faso</button>
+            <button type="button" class="op-chip" data-country="GN">🇬🇳 Guinée</button>
+            <button type="button" class="op-chip" data-country="TG">🇹🇬 Togo</button>
+            <button type="button" class="op-chip" data-country="BJ">🇧🇯 Bénin</button>
+            <button type="button" class="op-chip" data-country="NE">🇳🇪 Niger</button>
+            <button type="button" class="op-chip" data-country="CM">🇨🇲 Cameroun</button>
+            <button type="button" class="op-chip" data-country="GA">🇬🇦 Gabon</button>
+            <button type="button" class="op-chip" data-country="CG">🇨🇬 Congo</button>
+          </div>
           <button class="primary-btn" id="btnAddPayout" type="button">Enregistrer le compte</button>
         </div>
         <button class="btn btn-ghost mt-8" id="btnClosePayout" type="button">Fermer</button>
@@ -1086,8 +1146,7 @@ const COUNTRIES = [
   { flag: '🇳🇪', code: '+227', iso: 'NE', name: 'Niger', operators: ['airtel', 'moov'] },
   { flag: '🇨🇲', code: '+237', iso: 'CM', name: 'Cameroun', operators: ['orange', 'mtn'] },
   { flag: '🇬🇦', code: '+241', iso: 'GA', name: 'Gabon', operators: ['airtel', 'moov'] },
-  { flag: '🇨🇬', code: '+242', iso: 'CG', name: 'Congo', operators: ['airtel', 'mtn'] },
-  { flag: '🇫🇷', code: '+33', iso: 'FR', name: 'France', operators: ['other'] }
+  { flag: '🇨🇬', code: '+242', iso: 'CG', name: 'Congo', operators: ['airtel', 'mtn'] }
 ];
 
 const OPERATORS = {
@@ -1104,9 +1163,9 @@ const OPERATORS = {
 // Statuses treated as "still active / to process" in admin deposit list
 const DEPOSIT_ACTIVE_STATUSES = new Set([
   'pending', 'pending_link', 'payment_link_sent', 'awaiting_proof',
-  'proof_submitted', 'link_sent', 'waiting_payment'
+  'proof_submitted', 'link_sent', 'waiting_payment', 'expired'
 ]);
-const DEPOSIT_CLOSED_STATUSES = new Set(['approved', 'rejected', 'expired', 'paid', 'cancelled']);
+const DEPOSIT_CLOSED_STATUSES = new Set(['approved', 'rejected', 'paid', 'cancelled']);
 
 let supabase = null;
 let supabaseInitPromise = null;
@@ -1114,7 +1173,7 @@ let currentUser = null;
 let isAdmin = false;
 let selectedCountry = COUNTRIES[0];
 let depositCountry = COUNTRIES[0];
-let selectedDepProvider = 'orange';
+let selectedDepProvider = '';
 let countryTarget = 'login'; // login | register | deposit
 let depositPollTimer = null;
 let clientRealtime = null;
@@ -1164,6 +1223,17 @@ function confirmNik(title, body, okLabel) {
     cancel.addEventListener('click', onCancel);
   });
 }
+function nikInputDialog(title, message) {
+  return new Promise(resolve=>{
+    let modal=document.getElementById('nikInputModal');
+    if(!modal){modal=document.createElement('div');modal.id='nikInputModal';modal.className='modal-back hidden';modal.innerHTML=`<div class="modal"><div class="modal-head" id="nikInputTitle"></div><div class="modal-body"><p id="nikInputMessage" class="text-muted"></p><input id="nikInputValue" class="input" type="url" placeholder="https://..." autocomplete="url"><div class="nik-wiz-actions"><button type="button" class="secondary-btn" id="nikInputCancel">Annuler</button><button type="button" class="primary-btn" id="nikInputOk">Valider</button></div></div></div>`;document.body.appendChild(modal);}
+    modal.querySelector('#nikInputTitle').textContent=title;modal.querySelector('#nikInputMessage').textContent=message;const input=modal.querySelector('#nikInputValue');input.value='';modal.classList.remove('hidden');
+    const finish=value=>{modal.classList.add('hidden');modal.querySelector('#nikInputOk').removeEventListener('click',ok);modal.querySelector('#nikInputCancel').removeEventListener('click',cancel);resolve(value);};
+    const ok=()=>finish(input.value.trim()),cancel=()=>finish(null);
+    modal.querySelector('#nikInputOk').addEventListener('click',ok);modal.querySelector('#nikInputCancel').addEventListener('click',cancel);input.focus();
+  });
+}
+
 async function copyText(value) {
   const text = String(value || '').trim();
   if (!text || text === '—') { toast('Aucune donnée à copier pour le moment'); return; }
@@ -1530,7 +1600,7 @@ async function buyPlan(planId, price, btn) {
   if (lastBalances.inv < (Number(price) || 0)) {
     await dialog(
       'Solde insuffisant',
-      'Votre solde dépôt est insuffisant pour effectuer cet investissement. Veuillez effectuer un dépôt.'
+      'Votre solde disponible est insuffisant pour effectuer cet investissement. Veuillez effectuer un dépôt.'
     );
     return;
   }
@@ -1551,7 +1621,7 @@ async function buyPlan(planId, price, btn) {
   } catch (e) {
     const msg = e.message || 'Investissement impossible';
     if (/solde|insuffisant|balance/i.test(msg)) {
-      await dialog('Solde insuffisant', 'Votre solde dépôt est insuffisant pour effectuer cet investissement. Veuillez effectuer un dépôt.');
+      await dialog('Solde insuffisant', 'Votre solde disponible est insuffisant pour effectuer cet investissement. Veuillez effectuer un dépôt.');
     } else {
       toast(msg);
     }
@@ -1561,55 +1631,183 @@ async function buyPlan(planId, price, btn) {
 }
 
 /* ---------- Deposit (parcours d’origine restauré) ---------- */
+let nikDepositWizardState = { step:1, account:null, depositId:null, timer:null, poll:null, channel:null, currentRow:null };
+function nikDepositShowStep(step) {
+  nikDepositWizardState.step = step;
+  document.querySelectorAll('[data-wiz-step]').forEach(el => el.classList.toggle('active', Number(el.dataset.wizStep) === step));
+  document.querySelectorAll('[data-wiz-dot]').forEach(el => el.classList.toggle('active', Number(el.dataset.wizDot) <= step));
+  if (step === 4) loadNikDepositAccounts();
+  if (step === 5) renderNikDepositSummary();
+  if (step === 6 && nikDepositWizardState.depositId) refreshNikDepositRow();
+}
+window.nikDepositNext = async function(from) {
+  if (from === 1) {
+    const amount = Math.round(Number($('depAmount').value));
+    if (!Number.isSafeInteger(amount) || amount < 1000) return toast('Montant minimum : 1 000 FCFA.');
+  }
+  if (from === 2 && !depositCountry?.iso) return toast('Choisissez un pays.');
+  if (from === 3 && !selectedDepProvider) return toast('Choisissez un opérateur.');
+  if (from === 4 && !nikDepositWizardState.account) return toast('Sélectionnez un compte de réception enregistré.');
+  nikDepositShowStep(from + 1);
+};
+window.nikDepositBack = function(from) { nikDepositShowStep(Math.max(1, from - 1)); };
 function renderDepOperators() {
   const grid = $('depOpGrid');
   if (!grid) return;
-  const ops = depositCountry.operators || ['orange', 'mtn', 'moov', 'wave'];
-  if (!ops.includes(selectedDepProvider)) selectedDepProvider = ops[0];
-  $('depProvider').value = selectedDepProvider;
+  const ops = depositCountry?.operators || [];
+  if (!ops.length) { grid.innerHTML = '<p class="text-muted">Aucun opérateur disponible pour ce pays.</p>'; selectedDepProvider=''; return; }
+  if (!ops.includes(selectedDepProvider)) selectedDepProvider = '';
   grid.innerHTML = ops.map(id => {
     const op = OPERATORS[id] || OPERATORS.other;
-    return `
-      <button type="button" class="op-chip ${selectedDepProvider === id ? 'selected' : ''}" data-op="${id}">
-        <span class="op-ico ${op.cls}">${op.short}</span>
-        <span>${op.label}</span>
-      </button>`;
+    return `<button type="button" class="op-chip ${selectedDepProvider === id ? 'selected' : ''}" data-op="${id}"><span class="op-ico ${op.cls}">${op.short}</span><span>${op.label}</span></button>`;
   }).join('');
-  grid.querySelectorAll('.op-chip').forEach(btn => {
-    btn.addEventListener('click', () => {
-      selectedDepProvider = btn.dataset.op;
-      $('depProvider').value = selectedDepProvider;
-      renderDepOperators();
-    });
-  });
+  grid.querySelectorAll('.op-chip').forEach(btn => btn.addEventListener('click', () => {
+    selectedDepProvider = btn.dataset.op; $('depProvider').value = selectedDepProvider; renderDepOperators();
+  }));
 }
-
-async function createDeposit() {
-  const amount = Number($('depAmount').value);
-  const phone = $('depPhone').value.trim();
-  const provider = selectedDepProvider || $('depProvider').value;
-  if (!amount || amount < 1000) { toast('Montant minimum 1 000 FCFA'); return; }
-  if (!phone) { toast('Numéro de paiement requis'); return; }
-  if (!provider) { toast('Sélectionnez un opérateur'); return; }
+async function loadNikDepositAccounts() {
+  const box=$('nikDepositAccounts'); if(!box || !currentUser) return;
+  box.innerHTML='<div class="empty-state">Chargement des comptes…</div>';
   try {
-    const data = await nikApi('create_deposit', {
-      amount,
-      phone,
-      provider,
-      country: depositCountry.iso || 'CI'
+    const {data,error}=await supabase.from('payout_accounts').select('id,country,bank,holder,account').eq('uid',currentUser.id).order('created_at',{ascending:false});
+    if(error) throw error;
+    const providerLabel=(OPERATORS[selectedDepProvider]||{}).label||'';
+    const norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const matches=(data||[]).filter(a=>{
+      const countryOk=a.country===depositCountry.iso;
+      const bank=norm(a.bank), wanted=norm(providerLabel);
+      const bankOk=bank===wanted || (selectedDepProvider==='mtn' && bank.includes('mtn')) ||
+        (selectedDepProvider==='orange' && bank.includes('orange')) ||
+        (selectedDepProvider==='moov' && bank.includes('moov')) ||
+        (selectedDepProvider==='wave' && bank.includes('wave')) ||
+        (selectedDepProvider==='free' && bank.includes('free')) ||
+        (selectedDepProvider==='airtel' && bank.includes('airtel')) ||
+        (selectedDepProvider==='tmoney' && (bank.includes('tmoney')||bank.includes('t-money'))) ||
+        (selectedDepProvider==='other' && bank==='autre');
+      return countryOk && bankOk;
     });
-    toast('Demande créée — en attente du lien de paiement');
-    $('depAmount').value = '';
-    await loadDepositHistory();
-    // Ne pas considérer comme payé. Ouvrir le lien seulement s’il est déjà fourni.
-    if (data?.payment_url) {
-      window.open(data.payment_url, '_blank');
+    if(!matches.length) {
+      box.innerHTML='<div class="empty-state"><p>Aucun compte enregistré pour cet opérateur et ce pays.</p><p style="margin-top:8px">Ajoutez d’abord un compte de réception correspondant.</p></div>';
+      return;
     }
-  } catch (e) {
-    toast(e.message || 'Création impossible');
-  }
+    box.innerHTML=matches.map(a=>`<button type="button" class="nik-account-choice ${nikDepositWizardState.account?.id===a.id?'selected':''}" data-account-id="${esc(a.id)}"><strong>${esc(a.bank)}</strong><span>${esc(a.account)}</span><small>${esc(a.holder)} · ${esc(a.country||'')}</small></button>`).join('');
+    box.querySelectorAll('[data-account-id]').forEach(btn=>btn.addEventListener('click',()=>{
+      nikDepositWizardState.account=matches.find(a=>a.id===btn.dataset.accountId)||null;
+      loadNikDepositAccounts();
+    }));
+  } catch(e) { box.innerHTML=`<p class="text-muted">${esc(e.message)}</p>`; }
 }
-
+function renderNikDepositSummary() {
+  const a=nikDepositWizardState.account, el=$('nikDepositSummary');
+  if(!el||!a)return;
+  const op=(OPERATORS[selectedDepProvider]||{}).label||a.bank;
+  el.innerHTML=`<div><span>Montant</span><strong>${money(Number($('depAmount').value))}</strong></div><div><span>Pays</span><strong>${esc(depositCountry.name)}</strong></div><div><span>Opérateur</span><strong>${esc(op)}</strong></div><div><span>Compte de réception</span><strong>${esc(a.account)}</strong></div><div><span>Titulaire</span><strong>${esc(a.holder)}</strong></div>`;
+}
+async function createDeposit() {
+  const amount=Math.round(Number($('depAmount').value)), account=nikDepositWizardState.account;
+  if(!Number.isSafeInteger(amount)||amount<1000) return toast('Montant minimum : 1 000 FCFA.');
+  if(!account) return toast('Sélectionnez un compte de réception.');
+  const btn=$('btnCreateDeposit'); if(btn){btn.disabled=true;btn.textContent='Création…';}
+  try {
+    const data=await nikApi('create_deposit',{amount,phone:account.account,provider:selectedDepProvider,country:depositCountry.iso||account.country||'CI'});
+    let id=data?.deposit_id||data?.id||data?.deposit?.id;
+    if(!id){
+      const {data:auth}=await supabase.auth.getUser();
+      if(auth?.user){
+        const {data:rows}=await supabase.from('deposit_requests').select('id,status,created_at').eq('uid',auth.user.id).order('created_at',{ascending:false}).limit(1);
+        if(rows?.[0]) id=rows[0].id;
+      }
+    }
+    if(!id) throw new Error('La demande a été envoyée, mais son identifiant reste introuvable. Consultez l’historique.');
+    nikDepositWizardState.depositId=id;
+    $('nikDepositPayment').innerHTML='<p class="nik-payment-state">Demande créée. En attente de l’envoi du lien de paiement par l’administrateur.</p><div class="nik-payment-meta" id="nikPaymentMeta"></div>';
+    $('nikDepositProofArea').classList.add('hidden');
+    nikDepositShowStep(6);
+    await loadDepositHistory();
+    await startNikDepositTracking(id);
+    toast('Demande créée. Le lien apparaîtra ici dès son envoi.');
+  } catch(e) { toast(e.message||'Création impossible'); }
+  finally {if(btn){btn.disabled=false;btn.textContent='Confirmer et continuer';}}
+}
+function stopNikDepositTracking() {
+  const st=nikDepositWizardState;
+  if(st.timer) clearInterval(st.timer); if(st.poll) clearInterval(st.poll);
+  if(st.channel && supabase) { try{supabase.removeChannel(st.channel);}catch(_){} }
+  st.timer=null;st.poll=null;st.channel=null;
+}
+async function startNikDepositTracking(id) {
+  stopNikDepositTracking(); const st=nikDepositWizardState; st.depositId=id;
+  try {
+    const {data:auth}=await supabase.auth.getUser();
+    if(auth?.user) st.channel=supabase.channel('nik-deposit-'+id).on('postgres_changes',{event:'*',schema:'public',table:'deposit_requests',filter:`id=eq.${id}`},payload=>{if(payload.new)applyNikDepositRow(payload.new);}).subscribe();
+  } catch(e){console.warn('Realtime dépôt indisponible',e);}
+  await refreshNikDepositRow();
+  st.poll=setInterval(refreshNikDepositRow,8000);
+}
+async function refreshNikDepositRow() {
+  const id=nikDepositWizardState.depositId;if(!id||!supabase)return;
+  try {
+    const {data,error}=await supabase.from('deposit_requests').select('id,uid,amount,status,payment_url,link_expires_at,created_at,provider,phone,proof_path').eq('id',id).eq('uid',currentUser.id).maybeSingle();
+    if(error) throw error;if(data)applyNikDepositRow(data);
+  } catch(e){console.warn('Actualisation dépôt',e);}
+}
+function applyNikDepositRow(row) {
+  const st=nikDepositWizardState;st.currentRow=row;
+  const box=$('nikDepositPayment');if(!box)return;
+  const status=normalizeDepositStatus(row);
+  const meta=`<div class="nik-payment-meta"><strong>${money(row.amount)}</strong><span>${esc(row.provider||'')}</span><span>${esc(statusLabel(status))}</span></div>`;
+  if(row.payment_url && /^https:\/\//i.test(row.payment_url)) {
+    const expiry=row.link_expires_at?Date.parse(row.link_expires_at):NaN;
+    const payStatus=['payment_link_sent','link_sent','waiting_payment','awaiting_proof'].includes(String(row.status||''));
+    const valid=Number.isFinite(expiry)&&expiry>Date.now()&&payStatus;
+    const expiredLink=status==='expired'||(Number.isFinite(expiry)&&expiry<=Date.now()&&payStatus);
+    box.innerHTML=`${meta}<p class="nik-payment-state">${status==='proof_submitted'?'Preuve reçue. Votre demande attend la vérification de l’administrateur.':status==='approved'?'Paiement validé par l’administrateur.':status==='rejected'?'Demande rejetée par l’administrateur.':valid?'1. Appuyez sur « Ouvrir le paiement ». 2. Réglez exactement le montant affiché. 3. Revenez ici pour joindre la preuve.':expiredLink?'Le lien de paiement a expiré.':'Le serveur n’a pas communiqué l’heure d’expiration du lien. Contactez l’administrateur avant de payer.'}</p>${valid?`<a class="nik-payment-link" href="${esc(row.payment_url)}" target="_blank" rel="noopener noreferrer">Ouvrir le paiement sécurisé ↗</a><div class="nik-payment-countdown" id="nikPaymentCountdown">--:--</div>`:expiredLink?'<p class="nik-payment-expired">Lien expiré. Demandez à l’administrateur de renouveler le lien depuis la demande existante.</p>':''}`;
+    if(valid) startNikPaymentCountdown(expiry);
+    else {
+      if(st.timer)clearInterval(st.timer);st.timer=null;
+      if(expiredLink && st.expiredNotifiedFor!==row.id){
+        st.expiredNotifiedFor=row.id;
+        dialog('Lien de paiement expiré','Le délai de cinq minutes est terminé. Votre demande reste dans l’historique. L’administrateur peut renouveler le lien depuis la demande existante ; aucun nouveau délai n’est lancé automatiquement.');
+      }
+    }
+    $('nikDepositProofArea').classList.toggle('hidden',!(valid && ['payment_link_sent','link_sent','waiting_payment','awaiting_proof'].includes(String(row.status||''))));
+  } else {
+    box.innerHTML=meta+`<p class="nik-payment-state">${status==='proof_submitted'?'Preuve reçue. En attente de validation par l’administrateur.':status==='approved'?'Dépôt validé. Votre solde sera actualisé.':status==='rejected'?'Demande rejetée par l’administrateur.':status==='expired'?'Lien expiré. L’administrateur peut renouveler le lien depuis la demande existante.':'Demande créée. En attente de l’envoi du lien de paiement par l’administrateur.'}</p>`;
+    $('nikDepositProofArea').classList.add('hidden');
+    if(status==='expired' && st.expiredNotifiedFor!==row.id){st.expiredNotifiedFor=row.id;dialog('Lien de paiement expiré','Le délai est terminé. Revenez dans l’historique après le renouvellement du lien par l’administrateur.');}
+  }
+  if(status==='approved'||status==='rejected'||status==='expired') { if(st.poll){clearInterval(st.poll);st.poll=null;} }
+  if(status==='approved') loadBalances();
+  loadDepositHistory();
+}
+function startNikPaymentCountdown(expiry) {
+  const st=nikDepositWizardState;if(st.timer)clearInterval(st.timer);
+  const tick=()=>{
+    const node=$('nikPaymentCountdown');if(!node)return;
+    const ms=Math.max(0,expiry-Date.now()),sec=Math.ceil(ms/1000);
+    node.textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+    if(ms<=0){clearInterval(st.timer);st.timer=null;refreshNikDepositRow();}
+  };
+  tick();st.timer=setInterval(tick,1000);
+}
+window.nikDepositUploadProof=async function() {
+  const st=nikDepositWizardState,file=$('nikDepositProofFile')?.files?.[0];
+  if(!st.depositId||!file)return toast('Choisissez une capture de paiement.');
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)return toast('Format JPG, PNG ou WEBP accepté, 5 Mo maximum.');
+  const btn=$('nikDepositProofBtn');if(btn){btn.disabled=true;btn.textContent='Envoi…';}
+  try{
+    const {data:userData,error:userError}=await supabase.auth.getUser();if(userError||!userData?.user)throw new Error('Session expirée.');
+    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_'),path=`${userData.user.id}/${st.depositId}/${Date.now()}-${safeName}`;
+    const {error:uploadError}=await supabase.storage.from('nik-payment-proofs').upload(path,file,{contentType:file.type,upsert:false});
+    if(uploadError)throw uploadError;
+    await nikApi('submit_deposit_proof',{deposit_id:st.depositId,proof_path:path});
+    toast('Preuve envoyée. En attente de validation serveur.');
+    await refreshNikDepositRow();
+  }catch(e){toast('Envoi de la preuve impossible : '+e.message);}
+  finally{if(btn){btn.disabled=false;btn.textContent='Envoyer la preuve';}}
+};
+window.nikDepositShowHistory=async function(){await loadDepositHistory();document.getElementById('depositHistory')?.scrollIntoView({behavior:'smooth',block:'start'});};
+window.nikDepositReset=function(){stopNikDepositTracking();nikDepositWizardState={step:1,account:null,depositId:null,timer:null,poll:null,channel:null,currentRow:null,expiredNotifiedFor:null};$('depAmount').value='';selectedDepProvider='';renderDepOperators();nikDepositShowStep(1);};
 function normalizeDepositStatus(d) {
   let st = String(d.status || 'pending').toLowerCase();
   if (d.link_expires_at && new Date(d.link_expires_at) < new Date()) {
@@ -1621,55 +1819,31 @@ function normalizeDepositStatus(d) {
 }
 
 async function loadDepositHistory() {
-  const box = $('depositHistory');
-  try {
-    const { data, error } = await supabase.from('deposit_requests')
-      .select('id,amount,status,payment_url,link_expires_at,created_at,provider,phone')
-      .eq('uid', currentUser.id)
-      .order('created_at', { ascending: false })
-      .limit(40);
-    if (error) throw error;
-    if (!data?.length) {
-      box.innerHTML = '<div class="empty-state"><div class="ico">⬇️</div><p>Aucun dépôt</p></div>';
-      return;
-    }
-    box.innerHTML = data.map(d => {
-      const st = normalizeDepositStatus(d);
-      const canOpen = d.payment_url && (st === 'payment_link_sent' || st === 'link_sent' || st === 'pending' || st === 'waiting_payment' || st === 'awaiting_proof');
-      return `
-        <div class="history-item">
-          <div class="info">
-            <strong>${money(d.amount)}</strong>
-            <span>${esc(d.provider || '')} · ${new Date(d.created_at).toLocaleString('fr-FR')}</span>
-            ${canOpen ? `<br><a href="${esc(d.payment_url)}" target="_blank" rel="noopener" style="color:var(--green);font-weight:700;font-size:12px">Ouvrir le lien de paiement</a>` : ''}
-          </div>
-          <span class="status-pill ${st}">${esc(statusLabel(st))}</span>
-        </div>`;
+  const box=$('depositHistory');if(!box||!currentUser)return;
+  try{
+    const {data,error}=await supabase.from('deposit_requests').select('id,amount,status,payment_url,link_expires_at,created_at,provider,phone').eq('uid',currentUser.id).order('created_at',{ascending:false}).limit(40);
+    if(error)throw error;
+    if(!data?.length){box.innerHTML='<div class="empty-state"><div class="ico">⬇️</div><p>Aucun dépôt</p></div>';return;}
+    box.innerHTML=data.map(d=>{
+      const st=normalizeDepositStatus(d), resumable=['pending','pending_link','payment_link_sent','link_sent','waiting_payment','awaiting_proof','proof_submitted','expired'].includes(String(d.status||'').toLowerCase());
+      return `<div class="history-item"><div class="info"><strong>${money(d.amount)}</strong><span>${esc(d.provider||'')} · ${new Date(d.created_at).toLocaleString('fr-FR')}</span><span class="status-pill ${st}">${esc(statusLabel(st))}</span>${resumable?`<button type="button" class="nik-resume-btn" data-resume-deposit="${esc(d.id)}">Reprendre le paiement</button>`:''}</div></div>`;
     }).join('');
-  } catch (e) {
-    box.innerHTML = `<p class="text-muted">${esc(e.message)}</p>`;
-  }
+    box.querySelectorAll('[data-resume-deposit]').forEach(btn=>btn.addEventListener('click',async()=>{
+      const id=btn.dataset.resumeDeposit;nikDepositWizardState.depositId=id;nikDepositShowStep(6);await startNikDepositTracking(id);
+    }));
+  }catch(e){box.innerHTML=`<p class="text-muted">${esc(e.message)}</p>`;}
 }
 
 /* ---------- Withdraw ---------- */
 async function loadPayoutAccounts() {
-  const sel = $('witAccount');
+  const hidden=$('witAccount'), grid=$('witAccountChoices');
   try {
-    const { data, error } = await supabase.from('payout_accounts')
-      .select('id,country,bank,holder,account')
-      .eq('uid', currentUser.id)
-      .order('created_at', { ascending: false });
-    if (error) throw error;
-    if (!data?.length) {
-      sel.innerHTML = '<option value="">Aucun compte — ouvrez « Comptes de réception »</option>';
-      return;
-    }
-    sel.innerHTML = data.map(a =>
-      `<option value="${a.id}">${esc(a.bank)} · ${esc(a.account)} (${esc(a.holder)})</option>`
-    ).join('');
-  } catch (e) {
-    sel.innerHTML = `<option value="">Erreur : ${esc(e.message)}</option>`;
-  }
+    const {data,error}=await supabase.from('payout_accounts').select('id,country,bank,holder,account').eq('uid',currentUser.id).order('created_at',{ascending:false});
+    if(error)throw error;
+    if(!data?.length){hidden.value='';grid.innerHTML='<div class="empty-state">Aucun compte enregistré.</div>';return;}
+    grid.innerHTML=data.map(a=>`<button type="button" class="op-chip ${hidden.value===a.id?'selected':''}" data-wit-account="${esc(a.id)}"><span>${esc(a.bank)}</span><small>${esc(a.account)} · ${esc(a.holder)}</small></button>`).join('');
+    grid.querySelectorAll('[data-wit-account]').forEach(btn=>btn.addEventListener('click',()=>{hidden.value=btn.dataset.witAccount;loadPayoutAccounts();}));
+  } catch(e){grid.innerHTML=`<p class="text-muted">${esc(e.message)}</p>`;}
 }
 
 async function createWithdraw() {
@@ -1784,6 +1958,7 @@ window._deletePayout = async (id) => {
     toast('Compte supprimé');
     await refreshPayoutList();
     await loadPayoutAccounts();
+    await loadNikDepositAccounts();
   } catch (e) { toast(e.message); }
 };
 async function addPayoutAccount() {
@@ -1803,6 +1978,7 @@ async function addPayoutAccount() {
     $('payAccount').value = '';
     await refreshPayoutList();
     await loadPayoutAccounts();
+    await loadNikDepositAccounts();
   } catch (e) {
     toast(e.message || 'Impossible d’ajouter le compte');
   }
@@ -1922,9 +2098,9 @@ async function loadAdminDeposits() {
     box.innerHTML = rows.map(d => {
       const st = normalizeDepositStatus(d);
       const isClosed = DEPOSIT_CLOSED_STATUSES.has(st);
-      const showSendLink = !isClosed && (st === 'pending' || st === 'pending_link');
-      const showValidate = !isClosed && (st === 'proof_submitted' || st === 'payment_link_sent' || st === 'link_sent' || st === 'awaiting_proof' || st === 'waiting_payment' || st === 'pending');
-      const showRefuseProof = !isClosed && (st === 'proof_submitted' || st === 'awaiting_proof');
+      const showSendLink = !isClosed && (st === 'pending' || st === 'pending_link' || st === 'expired' || st === 'payment_link_sent' || st === 'link_sent');
+      const showValidate = !isClosed && st === 'proof_submitted';
+      const showRefuseProof = !isClosed && st === 'proof_submitted';
       const showReject = !isClosed;
       return `
       <div class="admin-item" data-dep-id="${d.id}">
@@ -1936,6 +2112,7 @@ async function loadAdminDeposits() {
           </div>
           <span class="status-pill ${st}">${esc(statusLabel(st))}</span>
         </div>
+        ${d.proof_path ? `<button type="button" class="secondary-btn" onclick="window._admViewDepositProof('${d.id}')">Voir la preuve de paiement</button>` : ''}
         ${!isClosed ? `
         <div class="admin-actions">
           <button type="button" class="${showSendLink ? '' : 'secondary'}" onclick="window._admSendLink('${d.id}')"${showSendLink ? '' : ''}>Envoyer lien</button>
@@ -1951,14 +2128,23 @@ async function loadAdminDeposits() {
 }
 
 window._admSendLink = async (id) => {
-  const url = prompt('Lien de paiement (ChocoPay / opérateur) :');
-  if (!url || !url.trim()) return;
+  const url = await nikInputDialog('Envoyer le lien de paiement', 'Collez le lien HTTPS fourni par le prestataire.');
+  if (!url || !/^https:\/\//i.test(url.trim())) { if(url) toast('Lien HTTPS invalide.'); return; }
   try {
     await nikApi('admin_send_deposit_link', { deposit_id: id, payment_url: url.trim() });
-    toast('Lien envoyé');
-    await loadAdminDeposits();
-    await loadAdminStats();
+    toast('Lien envoyé — expiration gérée côté serveur.');
+    await loadAdminDeposits(); await loadAdminStats();
   } catch (e) { toast(e.message); }
+};
+window._admViewDepositProof = async (id) => {
+  try {
+    const {data,error}=await supabase.from('deposit_requests').select('proof_path').eq('id',id).maybeSingle();
+    if(error)throw error;
+    if(!data?.proof_path)throw new Error('Aucune preuve enregistrée.');
+    const {data:signed,error:signError}=await supabase.storage.from('nik-payment-proofs').createSignedUrl(data.proof_path,300);
+    if(signError)throw signError;
+    window.open(signed.signedUrl,'_blank','noopener,noreferrer');
+  } catch(e){toast('Ouverture de la preuve impossible : '+e.message);}
 };
 window._admReviewDep = async (id, status) => {
   const ok = await confirmNik(
@@ -2260,6 +2446,8 @@ function openCountryPicker(target) {
       const c = COUNTRIES[Number(btn.dataset.idx)];
       if (countryTarget === 'deposit') {
         depositCountry = c;
+        nikDepositWizardState.account = null;
+        selectedDepProvider = '';
         $('depCountryLabel').textContent = `${c.flag} ${c.name}`;
         renderDepOperators();
       } else {
@@ -2336,17 +2524,17 @@ document.addEventListener('DOMContentLoaded', () => {
   $('adminLogout')?.addEventListener('click', doLogout);
   $('btnForgot')?.addEventListener('click', doForgotPassword);
   $('btnInstallApp')?.addEventListener('click', async () => {
-    if (!deferredInstallPrompt) {
-      toast('Installation non disponible ici. Utilisez le menu Chrome ⋮ → Installer l’application.');
-      return;
-    }
-    deferredInstallPrompt.prompt();
-    const choice = await deferredInstallPrompt.userChoice;
-    deferredInstallPrompt = null;
-    if (choice?.outcome === 'accepted') toast('Installation lancée');
-    $('btnInstallApp')?.classList.add('hidden');
+    await dialog('Installer NIK', 'Pour installer NIK sans fenêtre système intégrée, ouvrez le menu de votre navigateur puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».');
   });
   $('btnPayoutAccounts')?.addEventListener('click', openPayoutModal);
+  $('payBankChoices')?.querySelectorAll('[data-bank]').forEach(btn=>btn.addEventListener('click',()=>{
+    $('payBank').value=btn.dataset.bank;
+    $('payBankChoices').querySelectorAll('[data-bank]').forEach(x=>x.classList.toggle('selected',x===btn));
+  }));
+  $('payCountryChoices')?.querySelectorAll('[data-country]').forEach(btn=>btn.addEventListener('click',()=>{
+    $('payCountry').value=btn.dataset.country;
+    $('payCountryChoices').querySelectorAll('[data-country]').forEach(x=>x.classList.toggle('selected',x===btn));
+  }));
   document.querySelectorAll('[data-open-payout]').forEach(btn => btn.addEventListener('click', openPayoutModal));
   $('welcomeOk')?.addEventListener('click', () => $('welcomeDialog').classList.add('hidden'));
   $('welcomeDialog')?.addEventListener('click', e => { if (e.target === $('welcomeDialog')) $('welcomeDialog').classList.add('hidden'); });
