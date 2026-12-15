@@ -614,6 +614,8 @@ button:disabled { cursor: not-allowed; opacity: .55; filter: saturate(.7); }
 .nik-payment-expired{padding:12px;border-radius:12px;background:#fff0ed;color:#a12b21;font-size:13px;line-height:1.5}
 .nik-resume-btn{display:inline-flex;margin-top:8px;padding:9px 13px;border-radius:12px;background:#eaffad;color:#173b25;font-size:12px;font-weight:850}
 #nikDepositProofFile{margin:10px 0}
+.nik-proof-preview{margin:12px 0;padding:10px;border:1px solid #dce8df;border-radius:16px;background:#f7fbf7;display:flex;flex-direction:column;gap:8px}.nik-proof-preview img{display:block;width:100%;max-height:280px;object-fit:contain;border-radius:10px;background:#e9eee9}.nik-proof-preview span{font-size:12px;color:#52705e;font-weight:700}
+.nik-proof-modal{position:fixed;inset:0;z-index:10050;background:rgba(5,20,12,.88);display:flex;align-items:center;justify-content:center;padding:18px}.nik-proof-modal .panel{width:min(100%,560px);max-height:92dvh;background:#fff;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}.nik-proof-modal img{width:100%;max-height:75dvh;object-fit:contain}.nik-proof-modal button{min-height:46px;border-radius:12px;background:#176b43;color:#fff;font-weight:800}
 @media(max-width:360px){.nik-wiz-actions{gap:6px}.nik-wiz-actions>*{font-size:12px;padding:10px 7px}.nik-wiz-dot{height:28px}}
 
 
@@ -860,7 +862,8 @@ button:disabled { cursor: not-allowed; opacity: .55; filter: saturate(.7); }
             </div>
             <div id="nikDepositProofArea" class="hidden">
               <p class="text-muted">Après avoir payé, joignez la capture de votre transaction (JPG, PNG ou WEBP, 5 Mo maximum).</p>
-              <input class="input" id="nikDepositProofFile" type="file" accept="image/jpeg,image/png,image/webp">
+              <input class="input" id="nikDepositProofFile" type="file" accept="image/jpeg,image/png,image/webp" onchange="window.nikDepositPreviewProof(this)">
+              <div id="nikDepositProofPreview" class="nik-proof-preview hidden"><img id="nikDepositProofPreviewImg" alt="Aperçu de votre preuve de paiement"><span>Aperçu de la preuve sélectionnée</span></div>
               <button class="primary-btn" id="nikDepositProofBtn" type="button" onclick="window.nikDepositUploadProof()">Envoyer la preuve</button>
             </div>
             <div class="nik-wiz-actions"><button class="secondary-btn" type="button" onclick="window.nikDepositShowHistory()">Historique</button><button class="primary-btn" type="button" onclick="window.nikDepositReset()">Nouvelle demande</button></div>
@@ -1613,35 +1616,20 @@ async function loadPlans() {
 }
 
 async function buyPlan(planId, price, btn) {
-  await loadBalances();
-  if (lastBalances.inv < (Number(price) || 0)) {
-    await dialog(
-      'Solde insuffisant',
-      'Votre solde disponible est insuffisant pour effectuer cet investissement. Veuillez effectuer un dépôt.'
-    );
-    return;
-  }
-  const ok = await confirmNik(
-    'Confirmer l’investissement',
-    'Confirmer l’investissement avec le solde de dépôt ? Le montant sera bloqué en attente de validation.',
-    'Investir'
-  );
-  if (!ok) return;
   btn.disabled = true;
   const prev = btn.textContent;
-  btn.textContent = '…';
+  btn.textContent = 'Achat…';
   try {
-    await nikApi('buy_plan', { plan_id: planId });
-    toast('Investissement enregistré. En attente de validation.');
+    // L’API serveur débite atomiquement le solde dépôt et active immédiatement le plan.
+    const result = await nikApi('buy_plan', { plan_id: planId });
+    toast(result?.message || 'Plan VIP acheté et activé avec succès.');
     await loadBalances();
     await loadPlans();
   } catch (e) {
     const msg = e.message || 'Investissement impossible';
     if (/solde|insuffisant|balance/i.test(msg)) {
       await dialog('Solde insuffisant', 'Votre solde disponible est insuffisant pour effectuer cet investissement. Veuillez effectuer un dépôt.');
-    } else {
-      toast(msg);
-    }
+    } else toast(msg);
     btn.disabled = false;
     btn.textContent = prev;
   }
@@ -1807,6 +1795,21 @@ function startNikPaymentCountdown(expiry) {
   };
   tick();st.timer=setInterval(tick,1000);
 }
+window.nikDepositPreviewProof=function(input) {
+  const file=input?.files?.[0], wrap=$('nikDepositProofPreview'), img=$('nikDepositProofPreviewImg');
+  if(!wrap||!img)return;
+  if(!file){wrap.classList.add('hidden');img.removeAttribute('src');return;}
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){wrap.classList.add('hidden');img.removeAttribute('src');toast('Format JPG, PNG ou WEBP accepté, 5 Mo maximum.');input.value='';return;}
+  if(img.dataset.objectUrl)URL.revokeObjectURL(img.dataset.objectUrl);
+  const url=URL.createObjectURL(file);img.dataset.objectUrl=url;img.src=url;wrap.classList.remove('hidden');
+};
+window.nikShowProofImage=function(url,title='Preuve de paiement'){
+  const old=document.getElementById('nikProofImageModal');if(old)old.remove();
+  const modal=document.createElement('div');modal.id='nikProofImageModal';modal.className='nik-proof-modal';
+  modal.innerHTML=`<div class="panel"><strong>${esc(title)}</strong><img src="${esc(url)}" alt="${esc(title)}"><button type="button" onclick="document.getElementById('nikProofImageModal')?.remove()">Fermer</button></div>`;
+  modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});document.body.appendChild(modal);
+};
+
 window.nikDepositUploadProof=async function() {
   const st=nikDepositWizardState,file=$('nikDepositProofFile')?.files?.[0];
   if(!st.depositId||!file)return toast('Choisissez une capture de paiement.');
@@ -2155,12 +2158,9 @@ window._admSendLink = async (id) => {
 };
 window._admViewDepositProof = async (id) => {
   try {
-    const {data,error}=await supabase.from('deposit_requests').select('proof_path').eq('id',id).maybeSingle();
-    if(error)throw error;
-    if(!data?.proof_path)throw new Error('Aucune preuve enregistrée.');
-    const {data:signed,error:signError}=await supabase.storage.from('nik-payment-proofs').createSignedUrl(data.proof_path,300);
-    if(signError)throw signError;
-    window.open(signed.signedUrl,'_blank','noopener,noreferrer');
+    const result=await nikApi('get_deposit_proof_url',{deposit_id:id});
+    if(!result?.signed_url)throw new Error('Le serveur n’a pas retourné de lien sécurisé.');
+    window.nikShowProofImage(result.signed_url,'Preuve de paiement du dépôt');
   } catch(e){toast('Ouverture de la preuve impossible : '+e.message);}
 };
 window._admReviewDep = async (id, status) => {
@@ -2236,39 +2236,23 @@ async function loadAdminInvestments() {
   const box = $('admInvestList');
   try {
     const { data, error } = await supabase.from('investments')
-      .select('id,uid,status,created_at,plans(name,price)')
+      .select('id,uid,status,amount,created_at,next_gain_at,daily_gain_cycles,plans(name,price,daily_gain,duration_days)')
       .order('created_at', { ascending: false })
       .limit(40);
     if (error) throw error;
-    const pending = (data || []).filter(i => i.status === 'pending');
-    const list = pending.length ? pending : (data || []).slice(0, 30);
-    box.innerHTML = list.map(i => `
+    box.innerHTML = (data || []).map(i => `
       <div class="admin-item">
         <div class="admin-item-top">
-          <div><strong>${esc(i.plans?.name || 'Plan')}</strong><div class="admin-note">${money(i.plans?.price)} · ${esc(i.uid?.slice(0,12))}…</div></div>
+          <div><strong>${esc(i.plans?.name || 'Plan VIP')}</strong><div class="admin-note">${money(i.amount)} · ${esc(i.uid?.slice(0,12))}…</div></div>
           <span class="status-pill ${i.status}">${esc(statusLabel(i.status))}</span>
         </div>
-        ${i.status === 'pending' ? `<div class="admin-actions">
-          <button type="button" class="green" onclick="window._admReviewInv('${i.id}','approved')">Approuver</button>
-          <button type="button" class="danger" onclick="window._admReviewInv('${i.id}','rejected')">Refuser</button>
-        </div>` : ''}
+        <p class="admin-note">Gain journalier : ${money(i.plans?.daily_gain || 0)} · Cycle ${Number(i.daily_gain_cycles || 0)}/${Number(i.plans?.duration_days || 0)}</p>
+        ${i.status === 'active' && i.next_gain_at ? `<p class="admin-note">Prochain crédit automatique sur le solde retrait : ${new Date(i.next_gain_at).toLocaleString('fr-FR')}</p>` : ''}
+        ${i.status === 'pending' ? '<p class="admin-note">Ancienne demande en attente de la version précédente. Les nouveaux achats VIP sont activés automatiquement à l’achat ; aucune approbation administrateur n’est requise.</p>' : ''}
       </div>
     `).join('') || '<div class="empty-state">Aucun investissement</div>';
   } catch (e) { box.innerHTML = `<p class="admin-note">${esc(e.message)}</p>`; }
 }
-window._admReviewInv = async (id, status) => {
-  const ok = await confirmNik(
-    status === 'approved' ? 'Approuver' : 'Refuser',
-    status === 'approved' ? 'Approuver cet investissement ?' : 'Refuser et restituer le solde dépôt ?',
-    status === 'approved' ? 'Approuver' : 'Refuser'
-  );
-  if (!ok) return;
-  try {
-    await nikApi('review_investment', { investment_id: id, status });
-    toast('Décision enregistrée');
-    await loadAdminInvestments();
-  } catch (e) { toast(e.message); }
-};
 
 async function loadAdminPlans() {
   const box = $('admPlanList');
