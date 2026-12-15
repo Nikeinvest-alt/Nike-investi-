@@ -1772,7 +1772,7 @@ function applyNikDepositRow(row) {
       if(st.timer)clearInterval(st.timer);st.timer=null;
       if(expiredLink && st.expiredNotifiedFor!==row.id){
         st.expiredNotifiedFor=row.id;
-        dialog('Lien de paiement expiré','Le délai de cinq minutes est terminé. Votre demande reste dans l’historique. L’administrateur peut renouveler le lien depuis la demande existante ; aucun nouveau délai n’est lancé automatiquement.');
+        dialog('Lien de paiement expiré','Le délai de quinze minutes est terminé. Votre demande reste dans l’historique. L’administrateur peut renouveler le lien depuis la demande existante ; aucun nouveau délai n’est lancé automatiquement.');
       }
     }
     $('nikDepositProofArea').classList.toggle('hidden',!(valid && ['payment_link_sent','link_sent','waiting_payment','awaiting_proof'].includes(String(row.status||''))));
