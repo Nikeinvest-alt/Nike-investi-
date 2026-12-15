@@ -2,45 +2,45 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#0f2e1f">
 <meta name="color-scheme" content="light">
 <meta name="description" content="NIK — espace membre sécurisé.">
-<meta name="nik-app-version" content="1.1.4">
+<meta name="nik-app-version" content="1.2.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.json?v=1.1.4">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1.1.4">
-<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png?v=1.1.4">
-<link rel="apple-touch-icon" href="icons/icon-192.png?v=1.1.4">
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=1.1.4">
-<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json?v=1.2.0">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1.2.0">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png?v=1.2.0">
+<link rel="apple-touch-icon" href="icons/icon-192.png?v=1.2.0">
 <title>NIK — Espace membre</title>
 <style>
 :root {
   --lime: #dfff52;
   --lime-dark: #c8e63a;
-  --green: #1da957;
-  --green-dark: #148a45;
-  --ink: #0d1110;
-  --muted: #6b756f;
-  --bg: #f3f5f2;
+  --green: #176b43;
+  --green-dark: #105535;
+  --green-deep: #0c3d28;
+  --ink: #101713;
+  --muted: #6e7a72;
+  --bg: #f2f5f1;
   --card: #ffffff;
-  --line: #e4e9e4;
-  --shadow: 0 4px 20px rgba(16, 40, 24, .06);
-  --shadow-lg: 0 12px 40px rgba(16, 40, 24, .1);
-  --radius: 18px;
-  --radius-sm: 12px;
+  --line: #e4ebe4;
+  --shadow: 0 8px 28px rgba(16, 40, 24, .07);
+  --shadow-sm: 0 3px 12px rgba(16, 40, 24, .05);
+  --radius: 20px;
+  --radius-sm: 14px;
   --radius-full: 999px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
   --nav-h: 72px;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  background: var(--bg);
+  background: #e6ebe6;
   color: var(--ink);
   min-height: 100dvh;
   overscroll-behavior: none;
@@ -49,6 +49,7 @@ body {
 }
 button, input, select, textarea { font: inherit; -webkit-appearance: none; appearance: none; border: 0; background: none; }
 button { cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: not-allowed; opacity: .55; filter: saturate(.7); }
 .hidden { display: none !important; }
 .app {
   max-width: 480px;
@@ -56,7 +57,8 @@ button { cursor: pointer; touch-action: manipulation; }
   min-height: 100dvh;
   background: var(--bg);
   position: relative;
-  box-shadow: 0 0 60px rgba(0,0,0,.08);
+  box-shadow: 0 0 60px rgba(0,0,0,.1);
+  overflow-x: hidden;
 }
 
 /* ===== LOADER ===== */
@@ -88,46 +90,61 @@ button { cursor: pointer; touch-action: manipulation; }
 /* ===== AUTH ===== */
 .auth-screen {
   min-height: 100dvh;
-  padding: max(24px, env(safe-area-inset-top)) 22px max(28px, env(safe-area-inset-bottom));
+  padding: max(24px, var(--safe-top)) 22px max(28px, var(--safe-bottom));
   display: flex; flex-direction: column; align-items: center;
   background: #fff;
 }
 .auth-logo {
   font-weight: 900; font-size: clamp(48px, 12vw, 56px);
   letter-spacing: -3.5px;
-  margin: clamp(40px, 10vh, 80px) 0 clamp(32px, 6vh, 60px);
+  margin: clamp(36px, 9vh, 72px) 0 clamp(28px, 5vh, 48px);
   background: linear-gradient(135deg, #0d1110 25%, #1da957);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
 .auth-form { width: 100%; max-width: 400px; }
+.field-label {
+  display: block; font-size: 12px; font-weight: 700; color: #405448;
+  margin: 0 0 6px 4px;
+}
 .field {
-  width: 100%; height: 60px;
+  width: 100%; height: 56px;
   border: 1.5px solid #e0e4e0;
   border-radius: 16px;
   margin-bottom: 12px;
-  padding: 0 18px;
+  padding: 0 16px;
   font-size: 16px; color: var(--ink); background: #fff;
   transition: border-color .2s, box-shadow .2s;
 }
 .field:focus { outline: none; border-color: var(--lime-dark); box-shadow: 0 0 0 4px rgba(223,255,82,.22); }
-.country-btn {
-  display: flex; align-items: center; justify-content: space-between;
-  font-weight: 700; cursor: pointer;
+.phone-row {
+  display: grid; grid-template-columns: 118px 1fr; gap: 8px; margin-bottom: 12px;
 }
+.phone-row .country-btn { margin-bottom: 0; height: 56px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; font-weight: 700; cursor: pointer; }
+.phone-row .field { margin-bottom: 0; }
+.field-hint { font-size: 11px; color: #888; margin: -6px 0 12px 4px; }
 .btn {
-  height: 58px; border-radius: var(--radius-full);
-  width: 100%; font-size: 17px; font-weight: 800;
-  margin-bottom: 12px;
+  height: 54px; border-radius: var(--radius-full);
+  width: 100%; font-size: 16px; font-weight: 800;
+  margin-bottom: 10px;
   transition: transform .12s, filter .15s;
   display: flex; align-items: center; justify-content: center; gap: 8px;
 }
 .btn:active { transform: scale(.97); }
 .btn-lime { background: var(--lime); color: #0a0a0a; box-shadow: 0 4px 18px rgba(223,255,82,.35); }
 .btn-dark { background: #0d1110; color: var(--lime); border: 1.5px solid var(--lime); }
-.btn-ghost { background: transparent; color: var(--muted); font-size: 14px; height: auto; margin-top: 8px; }
-/* checkline overridden below */
+.btn-ghost { background: transparent; color: var(--muted); font-size: 14px; height: auto; margin-top: 6px; }
+.btn-green { background: linear-gradient(135deg, #1b8050, #17633f); color: #fff; box-shadow: 0 6px 16px rgba(23,107,67,.18); }
+.btn-danger { background: #ffebe8; color: #a32b20; }
+.btn-secondary { background: #edf2e9; color: #18251c; }
+.checkline {
+  display: flex; align-items: flex-start; gap: 12px;
+  margin: 10px 4px 18px; font-size: 14px; color: #333; line-height: 1.35;
+  padding: 12px; background: #f7faf5; border-radius: 12px; border: 1.5px solid #e0e8de;
+}
+.checkline input { width: 22px; height: 22px; min-width: 22px; margin-top: 1px; accent-color: #1da957; cursor: pointer; }
+.checkline strong { color: var(--green); }
 .auth-note { font-size: 11px; color: #999; text-align: center; line-height: 1.5; margin-top: 10px; }
-.auth-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+.auth-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
 .auth-tab {
   flex: 1; padding: 12px; border-radius: 12px; font-weight: 800; font-size: 14px;
   background: #f0f2f0; color: var(--muted); text-align: center;
@@ -136,17 +153,19 @@ button { cursor: pointer; touch-action: manipulation; }
 
 /* ===== TOPBAR ===== */
 .topbar {
-  height: 56px; display: flex; align-items: center; justify-content: space-between;
+  height: 58px; display: flex; align-items: center; justify-content: space-between;
   padding: 0 16px; background: #fff;
   border-bottom: 1px solid var(--line);
   position: sticky; top: 0; z-index: 30;
 }
-.topbar-logo { font-weight: 900; font-size: 22px; letter-spacing: -1px; }
-.topbar-actions { display: flex; gap: 12px; align-items: center; }
+.topbar-logo { font-weight: 900; font-size: 22px; letter-spacing: -1.2px; }
+.topbar-logo span { font-size: 9px; letter-spacing: 1.2px; color: #8b958e; margin-left: 6px; font-weight: 800; vertical-align: middle; }
+.topbar-actions { display: flex; gap: 10px; align-items: center; }
 .icon-btn {
-  width: 40px; height: 40px; border-radius: 50%;
+  width: 42px; height: 42px; border-radius: 50%;
   display: grid; place-items: center;
-  background: #f4f6f4; color: var(--ink); font-size: 18px;
+  background: #f1f5ef; color: var(--ink); font-size: 18px;
+  border: 1px solid #e9eee8;
 }
 
 /* ===== CLIENT SHELL ===== */
@@ -156,253 +175,305 @@ button { cursor: pointer; touch-action: manipulation; }
 @keyframes pageIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* Home */
-.home-header {
-  background: #fff;
-  padding: 16px 16px 20px;
-  border-bottom: 1px solid var(--line);
+.home-header { background: var(--bg); padding: 18px 16px 8px; }
+.greet { font-size: 13px; color: var(--muted); font-weight: 600; }
+.greet strong { display: block; font-size: 24px; color: var(--ink); font-weight: 900; margin-top: 3px; letter-spacing: -.5px; }
+.welcome-caption { display: block; font-size: 12px; color: #7d8981; margin-top: 4px; font-weight: 500; }
+.nik-photo-banner {
+  margin: 8px 14px 12px; height: 168px; border-radius: 22px; overflow: hidden;
+  position: relative; background: #173e2a center/cover no-repeat; box-shadow: var(--shadow);
 }
-.greet { font-size: 14px; color: var(--muted); font-weight: 600; }
-.greet strong { display: block; font-size: 22px; color: var(--ink); font-weight: 900; margin-top: 2px; letter-spacing: -.4px; }
-.wallet-row {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-  padding: 14px 14px 8px;
+.home-photo-banner {
+  background-image: linear-gradient(100deg, rgba(4,20,12,.72), rgba(4,20,12,.08)),
+    url('https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=85');
 }
+.banner-copy { position: absolute; left: 18px; bottom: 16px; color: #fff; display: flex; flex-direction: column; gap: 5px; }
+.banner-copy span { font-size: 10px; letter-spacing: 1.6px; font-weight: 900; color: var(--lime); }
+.banner-copy strong { font-size: 20px; line-height: 1.15; max-width: 220px; }
+.wallet-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 6px 14px 12px; }
 .wallet-card {
-  background: #fff; border-radius: var(--radius);
-  padding: 18px 14px; text-align: center;
-  box-shadow: var(--shadow);
-  border: 1px solid rgba(0,0,0,.03);
+  border-radius: 18px; padding: 16px 12px; text-align: center; box-shadow: var(--shadow); min-width: 0;
 }
-.wallet-card .label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
-.wallet-card .amount { font-size: 20px; font-weight: 900; color: var(--green); margin-top: 6px; letter-spacing: -.5px; }
-.wallet-card .sub { font-size: 11px; color: #999; margin-top: 4px; }
-.quick-grid {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
-  padding: 8px 14px 18px;
-}
+.wallet-card:first-child { background: linear-gradient(145deg, #124b34, #1d6848); }
+.wallet-card:first-child .label, .wallet-card:first-child .sub { color: rgba(255,255,255,.72); }
+.wallet-card:first-child .amount { color: #baff75; }
+.wallet-card:nth-child(2) { background: linear-gradient(145deg, #e6ff62, #c9ed38); }
+.wallet-card:nth-child(2) .amount { color: #175b39; }
+.wallet-card:nth-child(2) .label, .wallet-card:nth-child(2) .sub { color: #52643d; }
+.wallet-card .label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+.wallet-card .amount { font-size: clamp(15px, 4.2vw, 20px); font-weight: 900; margin-top: 5px; letter-spacing: -.4px; overflow-wrap: anywhere; }
+.wallet-card .sub { font-size: 11px; margin-top: 3px; }
+.quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 4px 14px 16px; }
 .quick-item {
   display: flex; flex-direction: column; align-items: center; gap: 6px;
-  padding: 12px 4px; border-radius: 14px;
-  font-size: 11px; font-weight: 700; color: #333;
+  padding: 12px 4px; border-radius: 16px; background: #fff; box-shadow: var(--shadow-sm);
+  font-size: 11px; font-weight: 700; color: #333; min-height: 86px;
 }
 .quick-item .qico {
-  width: 48px; height: 48px; border-radius: 14px;
-  background: rgba(29,169,87,.09); color: var(--green);
-  display: grid; place-items: center; font-size: 22px;
+  width: 44px; height: 44px; border-radius: 14px;
+  background: #edf7e9; color: var(--green);
+  display: grid; place-items: center; font-size: 20px;
 }
 .section { padding: 8px 14px 20px; }
-.section-title { font-size: 16px; font-weight: 800; margin-bottom: 12px; color: var(--ink); }
-.activity-card {
-  background: #fff; border-radius: var(--radius-sm);
-  padding: 14px; margin-bottom: 8px;
-  box-shadow: var(--shadow);
-  display: flex; justify-content: space-between; align-items: center;
-  font-size: 13px;
-}
-.activity-card .left { font-weight: 700; }
-.activity-card .right { color: var(--muted); font-size: 12px; }
-.empty-state {
-  text-align: center; padding: 40px 20px; color: var(--muted);
-}
-.empty-state .ico { font-size: 40px; margin-bottom: 12px; opacity: .5; }
-
-/* Plans */
-.plan-card {
-  display: grid; grid-template-columns: 100px 1fr; gap: 14px;
-  background: #fff; border-radius: 18px;
-  padding: 14px; margin-bottom: 12px;
-  box-shadow: var(--shadow);
-  border: 1px solid rgba(0,0,0,.03);
-  overflow: hidden;
-}
-.plan-img {
-  width: 100%; height: 100px; border-radius: 12px;
-  background: linear-gradient(145deg, #1a3c2a, #26b45b);
-  display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 18px;
-}
-.plan-body h3 { font-size: 15px; font-weight: 800; margin-bottom: 6px; }
-.plan-meta { font-size: 12px; color: #666; line-height: 1.55; margin-bottom: 10px; }
-.plan-meta b { color: var(--green); }
-.plan-footer { display: flex; align-items: center; justify-content: space-between; }
-.plan-price { font-size: 15px; font-weight: 900; }
-.buy-btn {
-  background: linear-gradient(180deg, var(--lime), var(--lime-dark));
-  color: #111; padding: 10px 16px; border-radius: var(--radius-full);
-  font-size: 13px; font-weight: 800;
-  box-shadow: 0 2px 8px rgba(199,230,58,.3);
-}
-.buy-btn:disabled, .buy-btn.locked { opacity: .5; pointer-events: none; background: #e0e4e0; color: #888; box-shadow: none; }
-.plan-tabs { display: flex; gap: 8px; padding: 12px 14px 4px; }
-.plan-tab {
-  flex: 1; padding: 12px; border-radius: 12px; font-weight: 800; font-size: 13px;
-  background: #fff; color: var(--muted); text-align: center; box-shadow: var(--shadow);
-}
-.plan-tab.active { background: var(--lime); color: #111; }
-
-/* Forms / Services */
-.service-page { padding: 16px 14px 30px; }
-.service-hero {
-  height: 140px; border-radius: 16px; overflow: hidden;
-  background: linear-gradient(135deg, #0d3d28, #1a7a45 50%, #d4af37);
-  display: flex; align-items: flex-end; padding: 18px; color: #fff; margin-bottom: 16px;
-  position: relative;
-}
-.service-hero strong { font-size: 22px; position: relative; z-index: 1; }
-.form-card {
-  background: #fff; border-radius: var(--radius);
-  padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow);
-}
-.form-card h3 { font-size: 16px; margin-bottom: 12px; }
-.label { display: block; font-size: 12px; font-weight: 700; color: #405448; margin: 10px 0 6px; }
-.input {
-  width: 100%; padding: 14px; border: 1.5px solid #dce6de;
-  border-radius: 12px; background: #fbfdfb; font-size: 16px; color: var(--ink);
-}
-.input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(29,169,87,.12); }
-.primary-btn {
-  width: 100%; height: 52px; border-radius: var(--radius-full);
-  background: var(--green); color: #fff; font-weight: 800; font-size: 15px;
-  margin-top: 14px; display: flex; align-items: center; justify-content: center;
-}
-.primary-btn:disabled { opacity: .5; }
-.secondary-btn {
-  width: 100%; height: 48px; border-radius: var(--radius-full);
-  background: var(--lime); color: #111; font-weight: 800; font-size: 14px;
-  margin-top: 10px;
-}
-.history-item {
-  background: #fff; border-radius: 12px; padding: 14px;
-  margin-bottom: 8px; box-shadow: var(--shadow);
-  display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+.section-title { font-size: 17px; font-weight: 800; margin-bottom: 12px; color: var(--ink); letter-spacing: -.3px; }
+.activity-card, .history-item {
+  background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 8px;
+  box-shadow: var(--shadow-sm); border: 1px solid #edf1ec;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px;
 }
 .history-item .info { flex: 1; min-width: 0; }
 .history-item .info strong { display: block; font-size: 14px; }
 .history-item .info span { font-size: 12px; color: var(--muted); }
-.status-pill {
-  font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 20px;
-  white-space: nowrap;
+.empty-state { text-align: center; padding: 36px 20px; color: var(--muted); }
+.empty-state .ico { font-size: 36px; margin-bottom: 10px; opacity: .45; }
+
+/* Plans */
+.plan-tabs { display: flex; gap: 8px; padding: 12px 14px 4px; }
+.plan-tab {
+  flex: 1; padding: 12px; border-radius: 14px; font-weight: 800; font-size: 13px;
+  background: #fff; color: var(--muted); text-align: center; box-shadow: var(--shadow-sm); min-height: 46px;
 }
-.status-pill.pending { background: #fff4d6; color: #805b00; }
+.plan-tab.active { background: var(--lime); color: #111; }
+.plan-card {
+  display: grid; grid-template-columns: 110px minmax(0,1fr); gap: 12px;
+  background: #fff; border-radius: 18px; padding: 12px; margin-bottom: 12px;
+  box-shadow: var(--shadow); border: 1px solid #edf1ec; overflow: hidden;
+}
+.plan-img {
+  width: 100%; height: 118px; min-height: 118px; border-radius: 14px; overflow: hidden;
+  background: linear-gradient(145deg, #174a31, #c5e948);
+  display: grid; place-items: center;
+}
+.plan-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.plan-img.photo-fallback { background: linear-gradient(145deg, #174a31, #c5e948); }
+.plan-body h3 { font-size: 15px; font-weight: 800; margin-bottom: 5px; }
+.plan-meta { font-size: 12px; color: #666; line-height: 1.55; margin-bottom: 10px; }
+.plan-meta b { color: var(--green); }
+.plan-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.plan-price { font-size: 15px; font-weight: 900; }
+.buy-btn {
+  background: var(--lime); color: #111; padding: 10px 16px; border-radius: 13px;
+  font-size: 13px; font-weight: 800; min-height: 40px;
+}
+.buy-btn:disabled, .buy-btn.locked { opacity: .5; pointer-events: none; background: #e0e4e0; color: #888; }
+
+/* Service pages */
+.service-page { padding: 14px 14px 28px; }
+.service-hero {
+  height: 160px; border-radius: 20px; overflow: hidden;
+  background-color: #153f2b; background-position: center; background-size: cover;
+  display: flex; align-items: flex-end; padding: 18px; color: #fff; margin-bottom: 14px;
+  position: relative; box-shadow: var(--shadow);
+}
+.service-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(5,25,14,.72), rgba(5,25,14,.08));
+}
+.service-hero strong { font-size: 24px; position: relative; z-index: 1; letter-spacing: -.4px; text-shadow: 0 2px 12px rgba(0,0,0,.18); }
+.hero-wallet { background-image: url('https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1100&q=85'); }
+.hero-team { background-image: url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1100&q=85'); }
+.hero-account { background-image: url('https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1100&q=85'); }
+.hero-deposit { background-image: url('https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=1100&q=85'); }
+.hero-withdraw { background-image: url('https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=1100&q=85'); }
+.form-card, .ref-code-box {
+  background: #fff; border-radius: 18px; padding: 16px; margin-bottom: 12px;
+  box-shadow: var(--shadow); border: 1px solid #edf1ec;
+}
+.form-card h3 { font-size: 16px; margin-bottom: 10px; letter-spacing: -.2px; }
+.label { display: block; font-size: 12px; font-weight: 700; color: #405448; margin: 10px 0 6px; }
+.input {
+  width: 100%; padding: 14px; border: 1.5px solid #dce6de;
+  border-radius: 14px; background: #fbfdfb; font-size: 16px; color: var(--ink); min-height: 50px;
+}
+.input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(29,169,87,.12); }
+.primary-btn {
+  width: 100%; min-height: 52px; border-radius: 16px;
+  background: linear-gradient(135deg, #1b8050, #17633f); color: #fff; font-weight: 800; font-size: 15px;
+  margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 6px 16px rgba(23,107,67,.16);
+}
+.secondary-btn {
+  width: 100%; min-height: 48px; border-radius: 14px;
+  background: var(--lime); color: #111; font-weight: 800; font-size: 14px;
+  margin-top: 8px; display: flex; align-items: center; justify-content: center;
+}
+.status-pill {
+  font-size: 10px; font-weight: 800; padding: 4px 9px; border-radius: 20px; white-space: nowrap;
+}
+.status-pill.pending, .status-pill.pending_link, .status-pill.payment_link_sent { background: #fff4d6; color: #805b00; }
+.status-pill.proof_submitted, .status-pill.awaiting_proof { background: #e8f0ff; color: #1a4a9c; }
 .status-pill.approved, .status-pill.paid, .status-pill.active { background: #dff7e9; color: #137342; }
 .status-pill.rejected, .status-pill.expired { background: #ffe7e4; color: #a12b21; }
 
+/* Custom picker trigger */
+.picker-trigger {
+  width: 100%; min-height: 52px; padding: 12px 14px;
+  border: 1.5px solid #dce6de; border-radius: 14px; background: #fbfdfb;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 15px; font-weight: 600; color: var(--ink); text-align: left;
+}
+.picker-trigger .ph { color: #9aa39c; font-weight: 500; }
+.picker-trigger .chev { color: #9aa39c; font-size: 12px; }
+
+/* Operator chips */
+.op-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.op-chip {
+  min-height: 48px; border-radius: 14px; border: 1.5px solid #e1e9e1;
+  background: #fff; padding: 10px 12px; display: flex; align-items: center; gap: 10px;
+  font-size: 13px; font-weight: 700; color: #333;
+}
+.op-chip.selected { border-color: var(--green); background: #efffd0; box-shadow: 0 0 0 3px rgba(29,169,87,.12); }
+.op-chip .op-ico {
+  width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
+  font-size: 11px; font-weight: 900; color: #fff; flex: none;
+}
+.op-ico.orange { background: #ff7900; }
+.op-ico.mtn { background: #ffcc00; color: #111; }
+.op-ico.moov { background: #0066b3; }
+.op-ico.wave { background: #1dc4f2; }
+.op-ico.other { background: #555; }
+
 /* Referral */
-.ref-code-box {
-  background: #fff; border-radius: var(--radius); padding: 18px;
-  box-shadow: var(--shadow); margin-bottom: 14px; text-align: center;
-}
-.ref-code-box .code {
-  font-size: 24px; font-weight: 900; letter-spacing: 2px; color: var(--green);
-  margin: 8px 0;
-}
+.ref-code-box { text-align: center; }
+.ref-code-box .code { font-size: 24px; font-weight: 900; letter-spacing: 2px; color: var(--green); margin: 8px 0; }
 .copy-btn {
   display: inline-flex; align-items: center; gap: 6px;
   background: var(--lime); color: #111; padding: 10px 18px;
   border-radius: var(--radius-full); font-weight: 800; font-size: 13px;
 }
-.ref-stats {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
-}
+.ref-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
 .ref-stat {
   background: #fff; border-radius: 14px; padding: 14px 8px; text-align: center;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-sm); border: 1px solid #edf1ec;
 }
-.ref-stat strong { display: block; font-size: 20px; color: var(--green); }
+.ref-stat strong { display: block; font-size: 18px; color: var(--green); }
 .ref-stat span { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+/* Account */
+.member-identity { display: flex; align-items: center; gap: 14px; }
+.member-avatar {
+  width: 56px; height: 56px; border-radius: 18px;
+  background: linear-gradient(145deg, #dfff52, #b8e83b);
+  display: grid; place-items: center; font-size: 22px; font-weight: 950; color: #164b31; flex: none;
+}
+.member-tag { font-size: 9px; letter-spacing: 1.2px; font-weight: 900; color: #26804d; display: inline-block; margin-top: 5px; }
+.account-action {
+  width: 100%; display: flex; align-items: center; gap: 12px; text-align: left;
+  padding: 12px 2px; background: #fff; border-bottom: 1px solid #eef1ed; min-height: 64px; color: var(--ink);
+}
+.account-action:last-of-type { border-bottom: 0; }
+.account-action-ico {
+  width: 40px; height: 40px; border-radius: 12px; background: #eef7e8; color: #176b43;
+  display: grid; place-items: center; font-size: 18px; flex: none;
+}
+.account-action span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.account-action b { font-size: 13px; }
+.account-action small { font-size: 11px; color: #879189; }
+.account-action i { font-style: normal; color: #9aa39c; font-size: 22px; }
 
 /* Bottom Nav */
 .bottom-nav {
   position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
   width: min(480px, 100%); height: calc(var(--nav-h) + var(--safe-bottom));
-  padding-bottom: var(--safe-bottom);
+  padding: 4px 6px var(--safe-bottom);
   background: rgba(255,255,255,.97);
   border-top: 1px solid var(--line);
   display: grid; grid-template-columns: repeat(5, 1fr);
-  z-index: 50;
-  backdrop-filter: blur(12px);
+  z-index: 50; backdrop-filter: blur(12px);
+  box-shadow: 0 -6px 20px rgba(17,46,28,.05);
 }
 .nav-item {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 3px; color: #9a9e9c; font-size: 10px; font-weight: 700;
-  padding-top: 6px;
+  border-radius: 14px; margin: 2px 1px; min-height: 56px;
 }
-.nav-item .nico { font-size: 22px; line-height: 1; }
-.nav-item.active { color: var(--green); }
-.nav-item.active .nico { transform: scale(1.08); }
+.nav-item .nico { font-size: 20px; line-height: 1; }
+.nav-item.active { color: #185c3a; background: #eff8df; }
 
 /* ===== ADMIN ===== */
 .admin-shell {
-  min-height: 100dvh; background: #f3f6f2;
+  min-height: 100dvh; background: #f1f4f0;
   padding-bottom: calc(70px + var(--safe-bottom));
 }
 .admin-head {
   position: sticky; top: 0; z-index: 40;
-  background: rgba(255,255,255,.96);
+  background: rgba(255,255,255,.97);
   border-bottom: 1px solid #e6ece5;
-  padding: 14px 16px;
+  padding: 12px 14px;
   display: flex; justify-content: space-between; align-items: center;
   backdrop-filter: blur(14px);
 }
-.admin-head strong { font-size: 18px; }
+.admin-head strong { font-size: 17px; }
 .admin-head .sub { font-size: 10px; color: var(--muted); letter-spacing: 1px; font-weight: 800; }
-.admin-wrap { max-width: 760px; margin: 0 auto; padding: 16px 14px 30px; }
-.admin-hero { margin-bottom: 16px; }
-.admin-hero h2 { font-size: 26px; letter-spacing: -1px; }
-.admin-hero p { font-size: 13px; color: var(--muted); margin-top: 4px; }
-.admin-stats {
-  display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px;
+.admin-wrap { max-width: 720px; margin: 0 auto; padding: 14px 12px 28px; }
+.admin-hero {
+  padding: 18px; border-radius: 18px; color: white; margin-bottom: 14px; min-height: 120px;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  background: linear-gradient(110deg, rgba(8,43,27,.94), rgba(8,43,27,.35)),
+    url('https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80') center/cover;
 }
+.admin-hero h2 { font-size: 22px; letter-spacing: -.6px; }
+.admin-hero p { font-size: 12px; color: rgba(255,255,255,.78); margin-top: 4px; }
+.admin-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
 .admin-stat {
-  background: #fff; border-radius: 16px; padding: 16px;
-  box-shadow: var(--shadow); border: 1px solid #e5ece3;
+  background: #fff; border-radius: 16px; padding: 14px;
+  box-shadow: var(--shadow-sm); border: 1px solid #e5ece3;
 }
 .admin-stat span { font-size: 11px; font-weight: 700; color: var(--muted); }
-.admin-stat strong { display: block; font-size: 24px; color: var(--green); margin-top: 6px; }
+.admin-stat strong { display: block; font-size: clamp(18px, 4.5vw, 24px); color: var(--green); margin-top: 4px; overflow-wrap: anywhere; }
 .admin-tabs {
   position: fixed; bottom: 0; left: 0; right: 0;
   display: flex; gap: 4px; overflow-x: auto;
-  padding: 8px 10px calc(8px + var(--safe-bottom));
+  padding: 6px 8px calc(6px + var(--safe-bottom));
   background: rgba(255,255,255,.97);
   border-top: 1px solid #e3eae1;
-  z-index: 50;
-  scrollbar-width: none;
+  z-index: 50; scrollbar-width: none;
 }
 .admin-tabs::-webkit-scrollbar { display: none; }
 .admin-tabs button {
-  flex: 0 0 auto; min-width: 72px; min-height: 52px;
-  padding: 6px 10px; border-radius: 12px;
+  flex: 0 0 auto; min-width: 70px; min-height: 52px;
+  padding: 5px 8px; border-radius: 12px;
   font-size: 10px; font-weight: 800; color: #78867b;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
 }
 .admin-tabs button.active { background: #e9f8d9; color: #174c2e; }
 .admin-section { display: none; }
 .admin-section.active { display: block; animation: pageIn .25s ease; }
-.admin-section h3 { font-size: 17px; margin-bottom: 6px; }
-.admin-section .desc { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+.admin-section h3 { font-size: 16px; margin-bottom: 4px; }
+.admin-section .desc { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
 .admin-item {
-  background: #fff; border-radius: 14px; padding: 14px;
-  margin-bottom: 10px; box-shadow: var(--shadow); border: 1px solid #e5ece3;
+  background: #fff; border-radius: 16px; padding: 14px;
+  margin-bottom: 10px; box-shadow: var(--shadow-sm); border: 1px solid #e5ece3;
 }
 .admin-item-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 .admin-item strong { font-size: 14px; }
 .admin-note { font-size: 12px; color: var(--muted); line-height: 1.45; }
-.admin-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.admin-actions {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px;
+}
 .admin-actions button {
-  padding: 12px 10px; border-radius: 12px; font-weight: 800; font-size: 12px;
-  background: var(--lime); color: #111;
+  min-height: 44px; padding: 10px 8px; border-radius: 12px;
+  font-weight: 800; font-size: 12px; background: var(--lime); color: #111;
 }
 .admin-actions button.danger { background: #ffebe8; color: #a32b20; }
 .admin-actions button.secondary { background: #edf2e9; color: #18251c; }
+.admin-actions button.green { background: linear-gradient(135deg, #1b8050, #17633f); color: #fff; }
 .admin-field {
-  width: 100%; padding: 12px; border-radius: 10px;
-  border: 1px solid #dce6da; background: #fff; font-size: 15px; margin-top: 6px;
+  width: 100%; padding: 12px; border-radius: 12px;
+  border: 1px solid #dce6da; background: #fff; font-size: 15px; margin-top: 6px; min-height: 48px;
 }
 .admin-field:focus { outline: none; border-color: var(--green); }
+.admin-toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.admin-toolbar button {
+  min-height: 40px; padding: 8px 14px; border-radius: 12px;
+  font-weight: 800; font-size: 12px; background: #edf2e9; color: #18251c;
+}
+.admin-toolbar button.active { background: var(--lime); color: #111; }
 
 /* Modals / Dialogs */
 .modal-back {
   position: fixed; inset: 0; z-index: 200;
-  background: rgba(8,20,12,.45);
+  background: rgba(8,20,12,.48);
   display: flex; align-items: flex-end; justify-content: center;
   animation: fadeIn .2s ease;
 }
@@ -411,143 +482,100 @@ button { cursor: pointer; touch-action: manipulation; }
   width: 100%; max-width: 480px; background: #fff;
   border-radius: 22px 22px 0 0; overflow: hidden;
   animation: slideUp .28s cubic-bezier(.2,.8,.25,1);
-  max-height: 90vh; overflow-y: auto;
+  max-height: 88vh; overflow-y: auto;
 }
 @keyframes slideUp { from { transform: translateY(40px); } to { transform: none; } }
 .modal-head {
   background: linear-gradient(135deg, var(--lime), #d4f04a);
-  padding: 18px; text-align: center; font-weight: 900; font-size: 17px;
+  padding: 16px; text-align: center; font-weight: 900; font-size: 16px;
 }
-.modal-body { padding: 18px 16px 24px; }
+.modal-body { padding: 16px 14px 22px; }
 .dialog-back {
   position: fixed; inset: 0; z-index: 300;
-  background: rgba(8,20,12,.5);
+  background: rgba(8,20,12,.52);
   display: flex; align-items: center; justify-content: center; padding: 20px;
 }
 .dialog {
-  width: min(100%, 340px); background: #fff; border-radius: 18px; overflow: hidden;
-  box-shadow: 0 20px 50px rgba(0,0,0,.2);
+  width: min(100%, 340px); background: #fff; border-radius: 20px; overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0,0,0,.22);
 }
 .dialog-head { background: var(--lime); padding: 14px; text-align: center; font-weight: 900; }
-.dialog-body { padding: 18px; text-align: center; font-size: 14px; line-height: 1.5; color: #2a3b32; }
-.dialog-actions { padding: 0 16px 16px; }
+.dialog-body { padding: 16px; text-align: center; font-size: 14px; line-height: 1.5; color: #2a3b32; }
+.dialog-actions { padding: 0 14px 14px; display: grid; gap: 8px; }
+.welcome-dialog { max-width: 360px; }
+.welcome-mark {
+  width: 52px; height: 52px; border-radius: 16px; background: #eaffad; color: #164d31;
+  display: grid; place-items: center; font-weight: 950; font-size: 18px; margin: 16px auto 8px;
+}
+.welcome-dialog .dialog-head { background: transparent; font-size: 19px; padding-bottom: 0; }
+.welcome-dialog .dialog-body { padding: 10px 18px 14px; }
+.welcome-dialog .dialog-body strong { font-size: 16px; color: #176b43; }
+.welcome-dialog .dialog-body p { margin-top: 6px; font-size: 13px; }
+.welcome-telegram {
+  min-height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+  text-decoration: none; background: #eef5fb; color: #17669b; font-size: 13px; font-weight: 800;
+}
+
+/* Country / operator list */
+.country-list, .picker-list { max-height: 55vh; overflow-y: auto; padding: 4px 0; }
+.country-option, .picker-option {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 14px; background: #fff; border: 1px solid #e4ece5;
+  border-radius: 14px; margin-bottom: 8px; font-weight: 700; font-size: 15px; width: 100%; text-align: left;
+}
+.country-option.selected, .picker-option.selected { background: #efffd0; border-color: var(--green); }
 
 /* Toast */
 .toast {
-  position: fixed; bottom: calc(var(--nav-h) + 20px + var(--safe-bottom));
+  position: fixed; bottom: calc(var(--nav-h) + 18px + var(--safe-bottom));
   left: 50%; transform: translateX(-50%) translateY(16px);
   background: linear-gradient(135deg, #173d27, #176b3a);
-  color: #f4ffe9; padding: 13px 18px;
+  color: #f4ffe9; padding: 12px 16px;
   border: 1px solid rgba(217,255,85,.5); border-radius: 14px;
   font-size: 13px; font-weight: 700; z-index: 400;
   opacity: 0; transition: all .28s ease; pointer-events: none;
   max-width: min(90vw, 340px); text-align: center;
+  box-shadow: 0 10px 28px rgba(0,0,0,.16);
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-/* Country picker */
-.country-list { max-height: 55vh; overflow-y: auto; padding: 12px; }
-.country-option {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 14px 16px; background: #fff; border: 1px solid #e4ece5;
-  border-radius: 14px; margin-bottom: 8px; font-weight: 700; font-size: 15px;
+/* Loading state */
+.is-loading { opacity: .78 !important; cursor: progress !important; filter: saturate(.8); }
+.is-loading::before {
+  content: ''; width: 14px; height: 14px; border: 2px solid currentColor;
+  border-right-color: transparent; border-radius: 50%; display: inline-block;
+  margin-right: 8px; vertical-align: -2px; animation: spin .7s linear infinite;
 }
-.country-option.selected { background: #efffd0; border-color: var(--green); }
 
 /* Utilities */
 .mt-8 { margin-top: 8px; }
 .mt-12 { margin-top: 12px; }
-.mt-16 { margin-top: 16px; }
 .text-center { text-align: center; }
 .text-muted { color: var(--muted); }
-.fw-800 { font-weight: 800; }
-.skeleton {
-  background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
-  background-size: 200% 100%; animation: shimmer 1.2s ease infinite; border-radius: 8px;
-}
-@keyframes shimmer { to { background-position: -200% 0; } }
-
-@media (max-width: 380px) {
-  .quick-grid { grid-template-columns: repeat(4, 1fr); gap: 4px; }
-  .wallet-card .amount { font-size: 17px; }
-  .plan-card { grid-template-columns: 88px 1fr; }
-}
-
-.nik-hero-recharge {
-  background: linear-gradient(135deg, #0d3d28, #1a7a45 55%, #c8e63a) !important;
-}
 .payout-list-item {
-  background: #fff; border-radius: 12px; padding: 14px;
-  margin-bottom: 8px; box-shadow: var(--shadow);
-  display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+  background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 8px;
+  box-shadow: var(--shadow-sm); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+  border: 1px solid #edf1ec;
 }
 .payout-list-item .info strong { display: block; font-size: 14px; }
 .payout-list-item .info span { font-size: 12px; color: var(--muted); }
 
-
-.field-label {
-  display: block; font-size: 12px; font-weight: 700; color: #405448;
-  margin: 0 0 6px 4px;
+@media (max-width: 390px) {
+  .plan-card { grid-template-columns: 92px minmax(0,1fr); gap: 10px; }
+  .plan-img { height: 108px; min-height: 108px; }
+  .quick-item { font-size: 10px; }
+  .service-hero { height: 140px; }
+  .admin-actions { grid-template-columns: 1fr; }
 }
-.phone-row {
-  display: grid; grid-template-columns: 110px 1fr; gap: 8px; margin-bottom: 12px;
+@media (min-width: 700px) {
+  body { padding: 20px 0; }
+  .app { border-radius: 26px; min-height: calc(100dvh - 40px); }
+  .bottom-nav { bottom: 20px; border-radius: 0 0 26px 26px; }
+  .admin-tabs { left: 50%; transform: translateX(-50%); width: min(720px, 100%); border-radius: 16px 16px 0 0; }
 }
-.phone-row .country-btn { margin-bottom: 0; height: 60px; padding: 0 10px; }
-.phone-row .field { margin-bottom: 0; }
-.checkline {
-  display: flex; align-items: flex-start; gap: 12px;
-  margin: 10px 4px 18px; font-size: 14px; color: #333; line-height: 1.35;
-  padding: 12px; background: #f7faf5; border-radius: 12px; border: 1.5px solid #e0e8de;
-}
-.checkline input {
-  width: 22px; height: 22px; min-width: 22px; margin-top: 1px;
-  accent-color: #1da957; cursor: pointer;
-}
-.checkline strong { color: var(--green); }
-.field-hint { font-size: 11px; color: #888; margin: -6px 0 12px 4px; }
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-
-/* ===== NIK ANDROID DESIGN SYSTEM · refresh ===== */
-:root{--lime:#dfff52;--lime-dark:#c8e63a;--green:#176b43;--green-dark:#105535;--ink:#101713;--muted:#758078;--bg:#f3f6f2;--line:#e6ebe5;--radius:22px;--shadow:0 8px 26px rgba(17,46,28,.065);--nav-h:76px}
-body{background:#e9eee9}
-.app{max-width:560px;overflow-x:hidden;background:var(--bg);box-shadow:0 0 70px rgba(12,32,19,.12)}
-.topbar{height:64px;padding:0 20px;box-shadow:0 2px 12px rgba(0,0,0,.035);border:0}
-.topbar-logo{font-size:25px;letter-spacing:-1.6px;font-weight:950}
-.topbar-logo:after{content:'  ESPACE MEMBRE';font-size:9px;letter-spacing:1.4px;color:#8b958e;vertical-align:middle;margin-left:7px;font-weight:800}
-.icon-btn{width:44px;height:44px;background:#f1f5ef;border:1px solid #e9eee8;font-size:19px;transition:transform .16s,background .16s}
-button{min-height:42px;transition:transform .16s ease,box-shadow .18s ease,background .18s ease}
-button:active{transform:scale(.97)}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(29,169,87,.28);outline-offset:2px}
-button:disabled{cursor:not-allowed;opacity:.55;filter:saturate(.6)}
-.home-header{padding:22px 20px 12px;background:var(--bg);border:0}
-.greet{font-size:13px;color:#748078}.greet strong{font-size:25px;letter-spacing:-.7px;margin-top:5px}.welcome-caption{display:block;font-size:12px;color:#7d8981;margin-top:5px;font-weight:500}
-.nik-photo-banner{margin:8px 16px 14px;height:178px;border-radius:24px;overflow:hidden;position:relative;background:#173e2a center/cover no-repeat;box-shadow:var(--shadow)}
-.home-photo-banner{background-image:linear-gradient(90deg,rgba(4,20,12,.7),rgba(4,20,12,.04)),url('https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=85')}
-.banner-copy{position:absolute;left:20px;bottom:18px;color:#fff;display:flex;flex-direction:column;gap:6px}.banner-copy span{font-size:10px;letter-spacing:1.7px;font-weight:900;color:var(--lime)}.banner-copy strong{font-size:22px;line-height:1.15;max-width:230px}
-.wallet-row{gap:12px;padding:8px 16px 14px}.wallet-card{border:0;border-radius:21px;padding:19px 12px;box-shadow:var(--shadow);min-width:0}.wallet-card:first-child{background:linear-gradient(145deg,#124b34,#1d6848)}.wallet-card:first-child .label,.wallet-card:first-child .sub{color:rgba(255,255,255,.72)}.wallet-card:first-child .amount{color:#baff75}.wallet-card:nth-child(2){background:linear-gradient(145deg,#e6ff62,#c9ed38)}.wallet-card:nth-child(2) .amount{color:#175b39}.wallet-card:nth-child(2) .label,.wallet-card:nth-child(2) .sub{color:#52643d}.wallet-card .amount{font-size:clamp(16px,4.3vw,22px);overflow-wrap:anywhere}
-.quick-grid{padding:8px 16px 18px;gap:8px}.quick-item{min-height:90px;border-radius:18px;background:#fff;box-shadow:var(--shadow);font-size:12px;gap:8px}.quick-item .qico{width:44px;height:44px;border-radius:15px;background:#edf7e9;color:var(--green);font-size:21px}
-.section{padding:12px 16px 22px}.section-title{font-size:18px;letter-spacing:-.3px;margin-bottom:14px}
-.activity-card,.history-item{border-radius:16px;border:1px solid #edf1ec;box-shadow:0 4px 16px rgba(16,40,24,.045);padding:15px}
-.service-page{padding:14px 16px 28px}.service-hero{height:174px;border-radius:22px;margin-bottom:16px;padding:20px;background-color:#153f2b;background-position:center;background-size:cover;box-shadow:var(--shadow)}.service-hero:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,25,14,.72),rgba(5,25,14,.06))}.service-hero strong{font-size:25px;letter-spacing:-.5px;text-shadow:0 2px 12px rgba(0,0,0,.18)}
-.hero-wallet{background-image:url('https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1100&q=85')}.hero-team{background-image:url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1100&q=85')}.hero-account{background-image:url('https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1100&q=85')}.hero-deposit{background-image:url('https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=1100&q=85')}.hero-withdraw{background-image:url('https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=1100&q=85')}
-.form-card,.ref-code-box{border:1px solid #edf1ec;border-radius:21px;padding:18px;box-shadow:var(--shadow)}.form-card h3{font-size:16px;letter-spacing:-.2px}
-.input,.field,.admin-field{border:1.5px solid #e1e9e1;border-radius:14px;background:#fbfdfb;min-height:52px}.primary-btn{min-height:54px;border-radius:16px;background:linear-gradient(135deg,#1b8050,#17633f);box-shadow:0 7px 16px rgba(23,107,67,.16)}.secondary-btn{min-height:50px;border-radius:15px}.btn{min-height:54px;border-radius:16px}.btn-lime{background:var(--lime);color:#132016}.btn-dark{background:#0c100e;color:var(--lime);border:1.5px solid var(--lime)}
-.plan-card{grid-template-columns:118px minmax(0,1fr);gap:14px;padding:12px;border-radius:20px;border:1px solid #edf1ec;box-shadow:var(--shadow)}.plan-img{height:124px;min-height:124px;border-radius:15px;overflow:hidden;background:#e7eee6}.plan-img img{width:100%;height:100%;object-fit:cover;display:block}.plan-img.photo-fallback{background:linear-gradient(145deg,#174a31,#c5e948)}.plan-body{min-width:0}.plan-body h3{font-size:15px}.plan-meta{line-height:1.6}.buy-btn{min-height:42px;padding:10px 16px;border-radius:13px;background:var(--lime);box-shadow:none}.plan-tabs{padding:14px 16px 5px}.plan-tab{min-height:46px;border-radius:14px}
-.bottom-nav{width:min(560px,100%);height:calc(var(--nav-h) + var(--safe-bottom));padding:6px 7px var(--safe-bottom);box-shadow:0 -8px 24px rgba(17,46,28,.055);border:0}.nav-item{font-size:10px;gap:5px;border-radius:16px;margin:3px 2px}.nav-item .nico{font-size:21px}.nav-item.active{background:#eff8df;color:#185c3a}.nav-item.active .nico{transform:none}
-.member-identity{display:flex;align-items:center;gap:14px}.member-avatar{width:58px;height:58px;border-radius:19px;background:linear-gradient(145deg,#dfff52,#b8e83b);display:grid;place-items:center;font-size:24px;font-weight:950;color:#164b31;flex:none}.member-tag{font-size:9px;letter-spacing:1.2px;font-weight:900;color:#26804d;display:inline-block;margin-top:6px}.account-actions-card{padding:8px 14px}.account-action{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 2px;background:#fff;border-bottom:1px solid #eef1ed;min-height:68px;color:var(--ink)}.account-action:last-of-type{border-bottom:0}.account-action-ico{width:42px;height:42px;border-radius:14px;background:#eef7e8;color:#176b43;display:grid;place-items:center;font-size:20px;flex:none}.account-action span:nth-child(2){display:flex;flex-direction:column;gap:3px;flex:1}.account-action b{font-size:13px}.account-action small{font-size:11px;color:#879189}.account-action i{font-style:normal;color:#9aa39c;font-size:24px}
-.admin-shell{background:#f2f5f1}.admin-head{padding:14px 18px}.admin-wrap{max-width:900px;padding:18px 16px 34px}.admin-hero{padding:20px;border-radius:20px;color:white;background:linear-gradient(110deg,rgba(8,43,27,.94),rgba(8,43,27,.35)),url('https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80') center/cover;margin-bottom:18px;min-height:132px;display:flex;flex-direction:column;justify-content:flex-end}.admin-hero p{color:rgba(255,255,255,.78)}.admin-stat,.admin-item{border:1px solid #e9eee7;border-radius:18px;box-shadow:var(--shadow)}.admin-stat strong{font-size:clamp(20px,5vw,26px);overflow-wrap:anywhere}.admin-tabs{justify-content:flex-start}.admin-tabs button{min-width:74px;min-height:56px;border-radius:14px}.admin-actions button{min-height:46px;border-radius:12px}.admin-field{min-width:0}
-.modal{border-radius:24px 24px 0 0}.dialog{border-radius:22px}.dialog-head{background:#f0f8df}.welcome-dialog{padding:20px 18px 18px;max-width:370px}.welcome-mark{width:54px;height:54px;border-radius:18px;background:#eaffad;color:#164d31;display:grid;place-items:center;font-weight:950;font-size:19px;margin:18px auto 10px}.welcome-dialog .dialog-head{background:transparent;font-size:20px}.welcome-dialog .dialog-body{padding:12px 20px 18px}.welcome-dialog .dialog-body strong{font-size:17px;color:#176b43}.welcome-dialog .dialog-body p{margin-top:8px}.welcome-actions{display:grid;gap:8px}.welcome-telegram{min-height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;text-decoration:none;background:#eef5fb;color:#17669b;font-size:13px;font-weight:800}
-.is-loading{opacity:.78!important;cursor:progress!important;filter:saturate(.8)}
-.is-loading:before{content:'';width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:-2px;animation:spin .7s linear infinite}
-.toast{bottom:calc(var(--nav-h) + 22px + var(--safe-bottom));border-radius:15px;box-shadow:0 10px 30px rgba(0,0,0,.16)}
-.loader-logo{background:linear-gradient(135deg,#0d1110 20%,#1da957);-webkit-background-clip:text;background-clip:text}
-@media(min-width:700px){body{padding:24px 0}.app{border-radius:28px;min-height:calc(100dvh - 48px)}.bottom-nav{bottom:24px;border-radius:0 0 28px 28px}.admin-tabs{left:50%;transform:translateX(-50%);width:min(900px,100%);border-radius:18px 18px 0 0}.client-shell{min-height:calc(100dvh - 48px)}}
-@media(max-width:390px){.plan-card{grid-template-columns:92px minmax(0,1fr);gap:10px}.plan-img{height:112px;min-height:112px}.plan-footer{align-items:flex-start;gap:6px;flex-direction:column}.quick-item{font-size:10px}.service-hero{height:150px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
-
 </style>
 </head>
 <body>
@@ -569,7 +597,6 @@ button:disabled{cursor:not-allowed;opacity:.55;filter:saturate(.6)}
         <button class="auth-tab" data-auth="register" id="tabRegister">Inscription</button>
       </div>
 
-      <!-- Login -->
       <div id="loginForm">
         <label class="field-label">Téléphone</label>
         <div class="phone-row">
@@ -586,7 +613,6 @@ button:disabled{cursor:not-allowed;opacity:.55;filter:saturate(.6)}
         <button class="btn btn-ghost" id="btnForgot">Mot de passe oublié ?</button>
       </div>
 
-      <!-- Register -->
       <div id="registerForm" class="hidden">
         <label class="field-label">Nom complet</label>
         <input class="field" id="regName" type="text" placeholder="Ex. Kouassi Jean" autocomplete="name">
@@ -619,7 +645,7 @@ button:disabled{cursor:not-allowed;opacity:.55;filter:saturate(.6)}
   <!-- CLIENT APP -->
   <div class="client-shell hidden" id="clientShell">
     <header class="topbar">
-      <div class="topbar-logo">NIK</div>
+      <div class="topbar-logo">NIK<span>ESPACE MEMBRE</span></div>
       <div class="topbar-actions">
         <button class="icon-btn" id="btnSupport" title="Assistance">💬</button>
         <button class="icon-btn" id="btnLogout" title="Déconnexion">⏻</button>
@@ -668,7 +694,7 @@ button:disabled{cursor:not-allowed;opacity:.55;filter:saturate(.6)}
       <div class="section hidden" id="plansOwned"><div class="empty-state"><div class="ico">⭐</div><p>Aucun plan actif</p></div></div>
     </div>
 
-    <!-- WALLET / HISTORY -->
+    <!-- WALLET -->
     <div class="page" id="page-wallet">
       <div class="service-page">
         <div class="service-hero hero-wallet"><strong>Portefeuille</strong></div>
@@ -729,7 +755,7 @@ button:disabled{cursor:not-allowed;opacity:.55;filter:saturate(.6)}
           <div class="member-avatar" id="memberAvatar">N</div>
           <div><h3 id="accName">—</h3><p class="text-muted" id="accPhone" style="font-size:13px">—</p><span class="member-tag">MEMBRE NIK</span></div>
         </div>
-        <div class="form-card account-actions-card">
+        <div class="form-card" style="padding:8px 12px">
           <button class="account-action" id="btnAbout"><span class="account-action-ico">ⓘ</span><span><b>À propos</b><small>Informations sur NIK</small></span><i>›</i></button>
           <button class="account-action" id="btnPassword"><span class="account-action-ico">⌑</span><span><b>Mot de passe</b><small>Assistance pour la réinitialisation</small></span><i>›</i></button>
           <button class="account-action" data-open-payout><span class="account-action-ico">▣</span><span><b>Comptes de retrait</b><small>Gérer vos moyens de réception</small></span><i>›</i></button>
@@ -745,23 +771,31 @@ button:disabled{cursor:not-allowed;opacity:.55;filter:saturate(.6)}
       </div>
     </div>
 
-    <!-- DEPOSIT (service page) -->
+    <!-- DEPOSIT -->
     <div class="page" id="page-deposit">
       <div class="service-page">
         <div class="service-hero hero-deposit"><strong>Dépôt</strong></div>
         <div class="form-card" id="depositFormCard">
           <h3>Nouvelle demande</h3>
+          <p class="text-muted" style="font-size:12px;margin-bottom:10px;line-height:1.45">
+            1. Saisissez le montant · 2. Choisissez l’opérateur · 3. Créez la demande · 4. Recevez le lien de paiement (5 min) · 5. Envoyez votre preuve.
+          </p>
           <label class="label">Montant (FCFA)</label>
-          <input class="input" id="depAmount" type="number" min="1000" step="100" placeholder="Ex. 5000">
+          <input class="input" id="depAmount" type="number" min="1000" step="100" placeholder="Ex. 5000" inputmode="numeric">
+
+          <label class="label">Pays</label>
+          <button type="button" class="picker-trigger" id="depCountryBtn">
+            <span id="depCountryLabel">🇨🇮 Côte d’Ivoire</span>
+            <span class="chev">▼</span>
+          </button>
+
+          <label class="label">Opérateur Mobile Money</label>
+          <div class="op-grid" id="depOpGrid"></div>
+          <input type="hidden" id="depProvider" value="orange">
+
           <label class="label">Numéro de paiement</label>
-          <input class="input" id="depPhone" type="tel" placeholder="Numéro Mobile Money">
-          <label class="label">Opérateur</label>
-          <select class="input" id="depProvider">
-            <option value="orange">Orange Money</option>
-            <option value="mtn">MTN MoMo</option>
-            <option value="moov">Moov Money</option>
-            <option value="wave">Wave</option>
-          </select>
+          <input class="input" id="depPhone" type="tel" placeholder="Numéro Mobile Money" inputmode="numeric">
+
           <button class="primary-btn" id="btnCreateDeposit">Créer la demande</button>
         </div>
         <div class="form-card">
@@ -783,7 +817,7 @@ button:disabled{cursor:not-allowed;opacity:.55;filter:saturate(.6)}
         <div class="form-card">
           <h3>Nouvelle demande</h3>
           <label class="label">Montant (FCFA)</label>
-          <input class="input" id="witAmount" type="number" min="1000" step="100" placeholder="Montant">
+          <input class="input" id="witAmount" type="number" min="1000" step="100" placeholder="Montant" inputmode="numeric">
           <label class="label">Compte de réception</label>
           <select class="input" id="witAccount"><option value="">Chargement…</option></select>
           <button class="primary-btn" id="btnCreateWithdraw">Envoyer la demande</button>
@@ -809,10 +843,10 @@ button:disabled{cursor:not-allowed;opacity:.55;filter:saturate(.6)}
   <div class="admin-shell hidden" id="adminShell">
     <header class="admin-head">
       <div>
-        <strong>NIK · Admin</strong>
-        <div class="sub">CENTRE DE CONTRÔLE · NIK</div>
+        <strong>NIK · Administration</strong>
+        <div class="sub">CENTRE DE CONTRÔLE</div>
       </div>
-      <button class="btn btn-lime" style="width:auto;height:40px;padding:0 16px;font-size:13px" id="adminLogout">Déconnexion</button>
+      <button class="btn btn-lime" style="width:auto;height:40px;padding:0 14px;font-size:13px;margin:0" id="adminLogout">Déconnexion</button>
     </header>
     <div class="admin-wrap">
       <div class="admin-hero">
@@ -828,19 +862,33 @@ button:disabled{cursor:not-allowed;opacity:.55;filter:saturate(.6)}
 
       <div class="admin-section active" id="adm-deposits">
         <h3>Demandes de dépôt</h3>
-        <p class="desc">Envoyer le lien, vérifier la preuve, valider ou rejeter.</p>
+        <p class="desc">Envoyer le lien → membre paie (5 min) → vérifier la preuve → valider ou refuser.</p>
+        <div class="admin-toolbar">
+          <button type="button" class="active" data-dep-filter="active" id="depFilterActive">À traiter</button>
+          <button type="button" data-dep-filter="all" id="depFilterAll">Tout</button>
+          <button type="button" id="btnRefreshDeposits">↻ Actualiser</button>
+        </div>
         <div id="admDepositList"><div class="empty-state">Chargement…</div></div>
       </div>
+
       <div class="admin-section" id="adm-withdrawals">
         <h3>Demandes de retrait</h3>
         <p class="desc">Valider uniquement après transfert manuel effectué.</p>
+        <div class="admin-toolbar">
+          <button type="button" id="btnRefreshWithdrawals">↻ Actualiser</button>
+        </div>
         <div id="admWithdrawList"><div class="empty-state">Chargement…</div></div>
       </div>
+
       <div class="admin-section" id="adm-investments">
         <h3>Investissements</h3>
         <p class="desc">Approuver ou refuser (refus = restitution solde dépôt).</p>
+        <div class="admin-toolbar">
+          <button type="button" id="btnRefreshInvest">↻ Actualiser</button>
+        </div>
         <div id="admInvestList"><div class="empty-state">Chargement…</div></div>
       </div>
+
       <div class="admin-section" id="adm-plans">
         <h3>Plans VIP</h3>
         <p class="desc">Activer / verrouiller. Les plans viennent de Supabase.</p>
@@ -854,11 +902,13 @@ button:disabled{cursor:not-allowed;opacity:.55;filter:saturate(.6)}
         </div>
         <div id="admPlanList" class="mt-12"><div class="empty-state">Chargement…</div></div>
       </div>
+
       <div class="admin-section" id="adm-members">
         <h3>Membres</h3>
         <p class="desc">Téléphone, soldes, date d’inscription.</p>
         <div id="admMemberList"><div class="empty-state">Chargement…</div></div>
       </div>
+
       <div class="admin-section" id="adm-commissions">
         <h3>Commissions de parrainage</h3>
         <p class="desc">Taux 30 % / 3 % / 2 %. Un seul bouton d’envoi global.</p>
@@ -870,11 +920,12 @@ button:disabled{cursor:not-allowed;opacity:.55;filter:saturate(.6)}
         <div id="admCommResult" class="admin-item hidden mt-12" style="background:#eaf7ee"></div>
         <div id="admCommList" class="mt-12"><div class="empty-state">Chargement…</div></div>
       </div>
+
       <div class="admin-section" id="adm-support">
         <h3>Messages clients</h3>
         <p class="desc">Conversations en temps réel.</p>
         <div id="admThreads"><div class="empty-state">Chargement…</div></div>
-        <div id="admConversation" class="admin-item mt-12" style="min-height:180px">Choisis une conversation</div>
+        <div id="admConversation" class="admin-item mt-12" style="min-height:180px">Choisissez une conversation</div>
         <form id="admReplyForm" class="mt-8" style="display:flex;gap:8px">
           <input class="admin-field" id="admReplyInput" placeholder="Répondre…" style="margin:0;flex:1">
           <button class="primary-btn" type="submit" style="width:auto;height:46px;padding:0 18px;margin:0">➤</button>
@@ -892,7 +943,7 @@ button:disabled{cursor:not-allowed;opacity:.55;filter:saturate(.6)}
     </nav>
   </div>
 
-  <!-- COUNTRY MODAL -->
+  <!-- COUNTRY MODAL (auth + deposit) -->
   <div class="modal-back hidden" id="countryModal">
     <div class="modal">
       <div class="modal-head">Choisir le pays</div>
@@ -909,7 +960,7 @@ button:disabled{cursor:not-allowed;opacity:.55;filter:saturate(.6)}
       <div class="dialog-body">
         <p>Comment souhaitez-vous nous contacter ?</p>
         <button class="primary-btn mt-12" id="btnInAppChat">💬 Discuter dans NIK</button>
-        <a class="secondary-btn mt-8" href="https://t.me/Nik95558" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">✈️ Telegram</a>
+        <a class="secondary-btn mt-8" href="https://t.me/+drZx9bD15u43MTg0" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">✈️ Canal Telegram</a>
         <button class="btn btn-ghost mt-8" id="btnCloseSupport">Fermer</button>
       </div>
     </div>
@@ -935,8 +986,14 @@ button:disabled{cursor:not-allowed;opacity:.55;filter:saturate(.6)}
     <div class="dialog welcome-dialog">
       <div class="welcome-mark">NIK</div>
       <div class="dialog-head" id="welcomeTitle">Bienvenue chez NIK</div>
-      <div class="dialog-body"><strong id="welcomeName">Bonjour !</strong><p>Votre espace membre est prêt. Retrouvez vos soldes, vos plans et votre équipe depuis le menu.</p></div>
-      <div class="dialog-actions welcome-actions"><a href="https://t.me/Nik95558" target="_blank" rel="noopener" class="welcome-telegram">✈ Assistance Telegram</a><button class="primary-btn" id="welcomeOk" style="height:46px">OK, continuer</button></div>
+      <div class="dialog-body">
+        <strong id="welcomeName">Bonjour !</strong>
+        <p>Votre espace membre est prêt. Retrouvez vos soldes, vos plans et votre équipe depuis le menu.</p>
+      </div>
+      <div class="dialog-actions">
+        <a href="https://t.me/+drZx9bD15u43MTg0" target="_blank" rel="noopener" class="welcome-telegram">✈ Rejoindre notre canal Telegram</a>
+        <button class="primary-btn" id="welcomeOk" style="height:46px;margin:0">OK, continuer</button>
+      </div>
     </div>
   </div>
 
@@ -946,11 +1003,22 @@ button:disabled{cursor:not-allowed;opacity:.55;filter:saturate(.6)}
       <div class="dialog-head" id="nikDialogTitle">NIK</div>
       <div class="dialog-body" id="nikDialogBody"></div>
       <div class="dialog-actions">
-        <button class="primary-btn" id="nikDialogOk" style="height:46px">OK</button>
+        <button class="primary-btn" id="nikDialogOk" style="height:46px;margin:0">OK</button>
       </div>
     </div>
   </div>
 
+  <!-- CONFIRM DIALOG (custom) -->
+  <div class="dialog-back hidden" id="nikConfirm">
+    <div class="dialog">
+      <div class="dialog-head" id="nikConfirmTitle">Confirmation</div>
+      <div class="dialog-body" id="nikConfirmBody"></div>
+      <div class="dialog-actions" style="grid-template-columns:1fr 1fr">
+        <button class="btn btn-secondary" id="nikConfirmCancel" style="margin:0;height:46px">Annuler</button>
+        <button class="primary-btn" id="nikConfirmOk" style="margin:0;height:46px">Confirmer</button>
+      </div>
+    </div>
+  </div>
 
   <!-- PAYOUT ACCOUNTS MODAL -->
   <div class="modal-back hidden" id="payoutModal">
@@ -999,37 +1067,60 @@ button:disabled{cursor:not-allowed;opacity:.55;filter:saturate(.6)}
 
 <script>
 /* ============================================================
-   NIK — Reconstruction mobile Android (PWA)
-   Backend : même projet Supabase + Edge Function nik-api
+   NIK — Espace membre + Administration (PWA)
+   Backend : Supabase + Edge Function nik-api
+   Version : 1.2.0 — Refonte UI + restauration parcours dépôt
    ============================================================ */
 
 const SUPABASE_URL = 'https://qxgdygcvbpwywilyrdbq.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_xpFO9RyJ-tgu6vpzHQaFcA_h2L5g4wl';
 
 const COUNTRIES = [
-  { flag: '🇨🇮', code: '+225', name: 'Côte d’Ivoire' },
-  { flag: '🇸🇳', code: '+221', name: 'Sénégal' },
-  { flag: '🇲🇱', code: '+223', name: 'Mali' },
-  { flag: '🇧🇫', code: '+226', name: 'Burkina Faso' },
-  { flag: '🇬🇳', code: '+224', name: 'Guinée' },
-  { flag: '🇹🇬', code: '+228', name: 'Togo' },
-  { flag: '🇧🇯', code: '+229', name: 'Bénin' },
-  { flag: '🇳🇪', code: '+227', name: 'Niger' },
-  { flag: '🇨🇲', code: '+237', name: 'Cameroun' },
-  { flag: '🇬🇦', code: '+241', name: 'Gabon' },
-  { flag: '🇨🇬', code: '+242', name: 'Congo' },
-  { flag: '🇫🇷', code: '+33', name: 'France' }
+  { flag: '🇨🇮', code: '+225', iso: 'CI', name: 'Côte d’Ivoire', operators: ['orange', 'mtn', 'moov', 'wave'] },
+  { flag: '🇸🇳', code: '+221', iso: 'SN', name: 'Sénégal', operators: ['orange', 'wave', 'free'] },
+  { flag: '🇲🇱', code: '+223', iso: 'ML', name: 'Mali', operators: ['orange', 'moov'] },
+  { flag: '🇧🇫', code: '+226', iso: 'BF', name: 'Burkina Faso', operators: ['orange', 'moov'] },
+  { flag: '🇬🇳', code: '+224', iso: 'GN', name: 'Guinée', operators: ['orange', 'mtn'] },
+  { flag: '🇹🇬', code: '+228', iso: 'TG', name: 'Togo', operators: ['moov', 'tmoney'] },
+  { flag: '🇧🇯', code: '+229', iso: 'BJ', name: 'Bénin', operators: ['mtn', 'moov'] },
+  { flag: '🇳🇪', code: '+227', iso: 'NE', name: 'Niger', operators: ['airtel', 'moov'] },
+  { flag: '🇨🇲', code: '+237', iso: 'CM', name: 'Cameroun', operators: ['orange', 'mtn'] },
+  { flag: '🇬🇦', code: '+241', iso: 'GA', name: 'Gabon', operators: ['airtel', 'moov'] },
+  { flag: '🇨🇬', code: '+242', iso: 'CG', name: 'Congo', operators: ['airtel', 'mtn'] },
+  { flag: '🇫🇷', code: '+33', iso: 'FR', name: 'France', operators: ['other'] }
 ];
+
+const OPERATORS = {
+  orange:  { id: 'orange',  label: 'Orange Money', short: 'OM',  cls: 'orange' },
+  mtn:     { id: 'mtn',     label: 'MTN MoMo',     short: 'MTN', cls: 'mtn' },
+  moov:    { id: 'moov',    label: 'Moov Money',   short: 'MV',  cls: 'moov' },
+  wave:    { id: 'wave',    label: 'Wave',         short: 'WV',  cls: 'wave' },
+  free:    { id: 'free',    label: 'Free Money',   short: 'FR',  cls: 'other' },
+  tmoney:  { id: 'tmoney',  label: 'T-Money',      short: 'TM',  cls: 'other' },
+  airtel:  { id: 'airtel',  label: 'Airtel Money', short: 'AM',  cls: 'other' },
+  other:   { id: 'other',   label: 'Autre',        short: 'AU',  cls: 'other' }
+};
+
+// Statuses treated as "still active / to process" in admin deposit list
+const DEPOSIT_ACTIVE_STATUSES = new Set([
+  'pending', 'pending_link', 'payment_link_sent', 'awaiting_proof',
+  'proof_submitted', 'link_sent', 'waiting_payment'
+]);
+const DEPOSIT_CLOSED_STATUSES = new Set(['approved', 'rejected', 'expired', 'paid', 'cancelled']);
 
 let supabase = null;
 let supabaseInitPromise = null;
 let currentUser = null;
 let isAdmin = false;
 let selectedCountry = COUNTRIES[0];
-let countryTarget = 'login'; // login | register
+let depositCountry = COUNTRIES[0];
+let selectedDepProvider = 'orange';
+let countryTarget = 'login'; // login | register | deposit
 let depositPollTimer = null;
 let clientRealtime = null;
 let adminCurrentThread = null;
+let adminDepFilter = 'active';
+let lastBalances = { inv: 0, wit: 0 };
 
 /* ---------- Utils ---------- */
 function $(id) { return document.getElementById(id); }
@@ -1051,6 +1142,26 @@ function dialog(title, body) {
       resolve();
     };
     ok.addEventListener('click', handler);
+  });
+}
+function confirmNik(title, body, okLabel) {
+  return new Promise((resolve) => {
+    $('nikConfirmTitle').textContent = title || 'Confirmation';
+    $('nikConfirmBody').textContent = body || '';
+    $('nikConfirmOk').textContent = okLabel || 'Confirmer';
+    $('nikConfirm').classList.remove('hidden');
+    const ok = $('nikConfirmOk');
+    const cancel = $('nikConfirmCancel');
+    const cleanup = (val) => {
+      $('nikConfirm').classList.add('hidden');
+      ok.removeEventListener('click', onOk);
+      cancel.removeEventListener('click', onCancel);
+      resolve(val);
+    };
+    const onOk = () => cleanup(true);
+    const onCancel = () => cleanup(false);
+    ok.addEventListener('click', onOk);
+    cancel.addEventListener('click', onCancel);
   });
 }
 async function copyText(value) {
@@ -1092,7 +1203,6 @@ function bindBusyButton(id, handler, busyLabel) {
     }
   });
 }
-
 function money(n) {
   const v = Number(n) || 0;
   return v.toLocaleString('fr-FR') + ' FCFA';
@@ -1100,16 +1210,31 @@ function money(n) {
 function esc(s) {
   return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 }
+function statusLabel(st) {
+  const map = {
+    pending: 'En attente',
+    pending_link: 'Lien à envoyer',
+    payment_link_sent: 'Lien envoyé',
+    link_sent: 'Lien envoyé',
+    awaiting_proof: 'En attente preuve',
+    waiting_payment: 'Paiement en cours',
+    proof_submitted: 'Preuve reçue',
+    approved: 'Validé',
+    paid: 'Payé',
+    rejected: 'Refusé',
+    expired: 'Expiré',
+    active: 'Actif',
+    cancelled: 'Annulé'
+  };
+  return map[st] || st || '—';
+}
 function normalizePhoneDigits(raw) {
   let d = String(raw || '').replace(/\D/g, '');
   if (!d) return '';
   const cc = String(selectedCountry?.code || '+225').replace(/\D/g, '') || '225';
-  // Si l'utilisateur a collé +225 / 00225 / 225… on retire l'indicatif
   if (d.startsWith('00' + cc)) d = d.slice(2 + cc.length);
   else if (d.startsWith(cc) && d.length >= cc.length + 8) d = d.slice(cc.length);
-  // Format local ivoirien (et similaire) : 0X XX XX XX XX → retirer le 0
   if (d.startsWith('0') && d.length >= 9) d = d.slice(1);
-  // Sécurité : si encore un double indicatif résiduel (225225…)
   if (d.startsWith(cc) && d.length >= cc.length + 8) d = d.slice(cc.length);
   return d;
 }
@@ -1119,15 +1244,12 @@ function phoneIdentity(kind) {
   const digits = normalizePhoneDigits(phoneEl?.value);
   const cc = String(selectedCountry?.code || '+225').replace(/\D/g, '') || '225';
   const phoneE164 = '+' + cc + digits;
-  // Identifiant principal (sans 0, avec indicatif pays)
   const email = cc + digits + '@nikspark-login.com';
-  // Variantes pour compatibilité avec d'anciens comptes mal saisis
   const emailCandidates = Array.from(new Set([
     email,
     cc + '0' + digits + '@nikspark-login.com',
     digits + '@nikspark-login.com',
     '0' + digits + '@nikspark-login.com',
-    // anciens formats possibles
     '+' + cc + digits + '@nikspark-login.com',
     cc + cc + digits + '@nikspark-login.com',
     cc + digits + '@nik-login.com',
@@ -1139,35 +1261,28 @@ function phoneIdentity(kind) {
 /* ---------- Supabase bootstrap ---------- */
 async function loadSupabase() {
   if (typeof window.supabase?.createClient === 'function') return;
-  // Chemins UMD explicites (le package root peut servir de l’ESM selon le CDN)
   const sources = [
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js',
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js',
-    'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js',
-    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
+    'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'
   ];
   let lastErr = null;
   for (const src of sources) {
     try {
       await new Promise((resolve, reject) => {
         const s = document.createElement('script');
-        s.src = src;
-        s.async = true;
-        s.crossOrigin = 'anonymous';
+        s.src = src; s.async = true; s.crossOrigin = 'anonymous';
         const t = setTimeout(() => { try { s.remove(); } catch (_) {} reject(new Error('timeout')); }, 10000);
         s.onload = () => {
           clearTimeout(t);
           if (typeof window.supabase?.createClient === 'function') resolve();
-          else reject(new Error('createClient absent après chargement'));
+          else reject(new Error('createClient absent'));
         };
         s.onerror = () => { clearTimeout(t); try { s.remove(); } catch (_) {} reject(new Error('cdn fail')); };
         document.head.appendChild(s);
       });
       if (typeof window.supabase?.createClient === 'function') return;
-    } catch (e) {
-      lastErr = e;
-      console.warn('Supabase CDN:', src, e);
-    }
+    } catch (e) { lastErr = e; console.warn('Supabase CDN:', src, e); }
   }
   throw new Error('Impossible de charger Supabase. Vérifiez la connexion.' + (lastErr ? ' (' + (lastErr.message || lastErr) + ')' : ''));
 }
@@ -1180,13 +1295,13 @@ async function ensureSupabase() {
       const lib = window.supabase;
       const createClient = lib && (lib.createClient || (lib.default && lib.default.createClient));
       if (typeof createClient !== 'function') {
-        throw new Error('Bibliothèque Supabase indisponible. Rechargez la page avec une connexion Internet.');
+        throw new Error('Bibliothèque Supabase indisponible. Rechargez la page.');
       }
       const client = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
       });
       if (!client || !client.auth || !client.from || !client.functions) {
-        throw new Error('Initialisation Supabase incomplète. Vérifiez le chargement de la bibliothèque.');
+        throw new Error('Initialisation Supabase incomplète.');
       }
       supabase = client;
       window.NIK_SUPABASE = client;
@@ -1214,7 +1329,7 @@ async function nikApi(action, payload = {}) {
 async function doLogin() {
   let client;
   try { client = await ensureSupabase(); } catch (e) { toast(e.message || 'Connexion au serveur impossible'); return; }
-  if (!client || !client.auth) { toast('Supabase non prêt. Réessayez dans un instant.'); return; }
+  if (!client || !client.auth) { toast('Supabase non prêt. Réessayez.'); return; }
   const id = phoneIdentity('login');
   if (!id.digits || id.digits.length < 8) { toast('Entrez votre numéro local (ex. 07…), sans le 225'); return; }
   const password = $('password').value;
@@ -1242,7 +1357,7 @@ async function doLogin() {
 async function doRegister() {
   let client;
   try { client = await ensureSupabase(); } catch (e) { toast(e.message || 'Connexion au serveur impossible'); return; }
-  if (!client || !client.auth) { toast('Supabase non prêt. Réessayez dans un instant.'); return; }
+  if (!client || !client.auth) { toast('Supabase non prêt. Réessayez.'); return; }
   if (!$('regTerms').checked) { toast('Cochez la case « J’accepte les conditions »'); $('regTerms').focus(); return; }
   const name = $('regName').value.trim();
   const password = $('regPassword').value;
@@ -1253,8 +1368,7 @@ async function doRegister() {
   if (digits.length < 8) { toast('Numéro invalide — tapez le numéro local sans 225'); return; }
   try {
     const { data, error } = await client.auth.signUp({
-      email,
-      password,
+      email, password,
       options: { data: { full_name: name, phone: phoneE164 } }
     });
     if (error) throw error;
@@ -1264,7 +1378,6 @@ async function doRegister() {
     toast('Compte créé. Connexion…');
     if (data.session) await onAuthSuccess(data.session);
     else {
-      // auto login
       const { data: loginData, error: loginErr } = await client.auth.signInWithPassword({ email, password });
       if (loginErr) throw loginErr;
       await onAuthSuccess(loginData.session);
@@ -1278,7 +1391,6 @@ async function onAuthSuccess(session) {
   const client = await ensureSupabase();
   if (!session || !session.user) throw new Error('Session utilisateur invalide. Reconnectez-vous.');
   currentUser = session.user;
-  // check admin
   try {
     const { data } = await client.from('admins').select('uid').eq('uid', currentUser.id).maybeSingle();
     isAdmin = !!data;
@@ -1313,17 +1425,18 @@ async function doLogout() {
 async function loadBalances() {
   try {
     const data = await nikApi('get_balances', {});
-    const inv = data?.investment ?? data?.deposit ?? data?.balances?.investment ?? 0;
-    const wit = data?.withdrawal ?? data?.balances?.withdrawal ?? 0;
+    const inv = data?.investment ?? data?.deposit ?? data?.balances?.investment ?? data?.investment_balance ?? 0;
+    const wit = data?.withdrawal ?? data?.balances?.withdrawal ?? data?.withdrawal_balance ?? 0;
+    lastBalances = { inv: Number(inv) || 0, wit: Number(wit) || 0 };
     $('balDeposit').textContent = money(inv);
     $('balWithdraw').textContent = money(wit);
     $('walBalDep').textContent = money(inv);
     $('walBalWit').textContent = money(wit);
     $('witAvailable').textContent = money(wit);
-    return { inv, wit };
+    return lastBalances;
   } catch (e) {
     console.warn(e);
-    return { inv: 0, wit: 0 };
+    return lastBalances;
   }
 }
 
@@ -1340,9 +1453,20 @@ async function loadClientHome() {
 }
 
 /* ---------- Plans ---------- */
+const PLAN_PHOTOS = [
+  'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=500&q=82',
+  'https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=500&q=82',
+  'https://images.unsplash.com/photo-1495555961986-6d4c1ecb7be3?auto=format&fit=crop&w=500&q=82',
+  'https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=500&q=82',
+  'https://images.unsplash.com/photo-1460353581641-37baddab0fa2?auto=format&fit=crop&w=500&q=82',
+  'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=500&q=82',
+  'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?auto=format&fit=crop&w=500&q=82',
+  'https://images.unsplash.com/photo-1515955656352-a1fa3ffcd17c?auto=format&fit=crop&w=500&q=82'
+];
+
 async function loadPlans() {
   const box = $('plansAvailable');
-  box.innerHTML = '<div class="skeleton" style="height:120px;margin-bottom:12px"></div>'.repeat(2);
+  box.innerHTML = '<div class="skeleton" style="height:120px;margin-bottom:12px;background:linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.2s ease infinite;border-radius:12px"></div>'.repeat(2);
   try {
     const { data, error } = await supabase.from('plans')
       .select('id,name,price,duration_days,daily_gain,active')
@@ -1353,15 +1477,9 @@ async function loadPlans() {
       box.innerHTML = '<div class="empty-state"><div class="ico">⭐</div><p>Aucun plan disponible</p></div>';
       return;
     }
-    const planPhotos = [
-      'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=500&q=82',
-      'https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=500&q=82',
-      'https://images.unsplash.com/photo-1495555961986-6d4c1ecb7be3?auto=format&fit=crop&w=500&q=82',
-      'https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=500&q=82'
-    ];
     box.innerHTML = plans.map((p, idx) => `
       <article class="plan-card">
-        <div class="plan-img"><img src="${planPhotos[idx % planPhotos.length]}" alt="Chaussure sportive — ${esc(p.name)}" loading="lazy" onerror="this.closest('.plan-img').classList.add('photo-fallback');this.remove()"></div>
+        <div class="plan-img"><img src="${PLAN_PHOTOS[idx % PLAN_PHOTOS.length]}" alt="Produit — ${esc(p.name)}" loading="lazy" onerror="this.closest('.plan-img').classList.add('photo-fallback');this.remove()"></div>
         <div class="plan-body">
           <h3>${esc(p.name)}</h3>
           <div class="plan-meta">
@@ -1370,7 +1488,7 @@ async function loadPlans() {
           </div>
           <div class="plan-footer">
             <span class="plan-price">${money(p.price)}</span>
-            <button class="buy-btn ${p.active ? '' : 'locked'}" data-plan="${p.id}" ${p.active ? '' : 'disabled'}>
+            <button class="buy-btn ${p.active ? '' : 'locked'}" data-plan="${p.id}" data-price="${p.price}" ${p.active ? '' : 'disabled'}>
               ${p.active ? 'Investir' : 'Verrouillé'}
             </button>
           </div>
@@ -1378,13 +1496,12 @@ async function loadPlans() {
       </article>
     `).join('');
     box.querySelectorAll('.buy-btn:not(.locked)').forEach(btn => {
-      btn.addEventListener('click', () => buyPlan(btn.dataset.plan, btn));
+      btn.addEventListener('click', () => buyPlan(btn.dataset.plan, Number(btn.dataset.price), btn));
     });
   } catch (e) {
     box.innerHTML = `<div class="empty-state"><p>Erreur : ${esc(e.message)}</p></div>`;
   }
 
-  // owned
   try {
     const { data: inv } = await supabase.from('investments')
       .select('id,plan_id,status,created_at,plans(name,daily_gain,duration_days)')
@@ -1401,16 +1518,30 @@ async function loadPlans() {
             <strong>${esc(i.plans?.name || 'Plan')}</strong>
             <span>${new Date(i.created_at).toLocaleDateString('fr-FR')} · Gain/j ${money(i.plans?.daily_gain)}</span>
           </div>
-          <span class="status-pill ${i.status === 'approved' || i.status === 'active' ? 'active' : i.status}">${esc(i.status)}</span>
+          <span class="status-pill ${i.status === 'approved' || i.status === 'active' ? 'active' : i.status}">${esc(statusLabel(i.status))}</span>
         </div>
       `).join('');
     }
   } catch (_) {}
 }
 
-async function buyPlan(planId, btn) {
-  if (!confirm('Confirmer l’investissement avec le solde de dépôt ?')) return;
+async function buyPlan(planId, price, btn) {
+  await loadBalances();
+  if (lastBalances.inv < (Number(price) || 0)) {
+    await dialog(
+      'Solde insuffisant',
+      'Votre solde dépôt est insuffisant pour effectuer cet investissement. Veuillez effectuer un dépôt.'
+    );
+    return;
+  }
+  const ok = await confirmNik(
+    'Confirmer l’investissement',
+    'Confirmer l’investissement avec le solde de dépôt ? Le montant sera bloqué en attente de validation.',
+    'Investir'
+  );
+  if (!ok) return;
   btn.disabled = true;
+  const prev = btn.textContent;
   btn.textContent = '…';
   try {
     await nikApi('buy_plan', { plan_id: planId });
@@ -1418,24 +1549,59 @@ async function buyPlan(planId, btn) {
     await loadBalances();
     await loadPlans();
   } catch (e) {
-    toast(e.message || 'Investissement impossible');
+    const msg = e.message || 'Investissement impossible';
+    if (/solde|insuffisant|balance/i.test(msg)) {
+      await dialog('Solde insuffisant', 'Votre solde dépôt est insuffisant pour effectuer cet investissement. Veuillez effectuer un dépôt.');
+    } else {
+      toast(msg);
+    }
     btn.disabled = false;
-    btn.textContent = 'Investir';
+    btn.textContent = prev;
   }
 }
 
-/* ---------- Deposit ---------- */
+/* ---------- Deposit (parcours d’origine restauré) ---------- */
+function renderDepOperators() {
+  const grid = $('depOpGrid');
+  if (!grid) return;
+  const ops = depositCountry.operators || ['orange', 'mtn', 'moov', 'wave'];
+  if (!ops.includes(selectedDepProvider)) selectedDepProvider = ops[0];
+  $('depProvider').value = selectedDepProvider;
+  grid.innerHTML = ops.map(id => {
+    const op = OPERATORS[id] || OPERATORS.other;
+    return `
+      <button type="button" class="op-chip ${selectedDepProvider === id ? 'selected' : ''}" data-op="${id}">
+        <span class="op-ico ${op.cls}">${op.short}</span>
+        <span>${op.label}</span>
+      </button>`;
+  }).join('');
+  grid.querySelectorAll('.op-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedDepProvider = btn.dataset.op;
+      $('depProvider').value = selectedDepProvider;
+      renderDepOperators();
+    });
+  });
+}
+
 async function createDeposit() {
   const amount = Number($('depAmount').value);
   const phone = $('depPhone').value.trim();
-  const provider = $('depProvider').value;
+  const provider = selectedDepProvider || $('depProvider').value;
   if (!amount || amount < 1000) { toast('Montant minimum 1 000 FCFA'); return; }
-  if (!phone) { toast('Numéro requis'); return; }
+  if (!phone) { toast('Numéro de paiement requis'); return; }
+  if (!provider) { toast('Sélectionnez un opérateur'); return; }
   try {
-    const data = await nikApi('create_deposit', { amount, phone, provider });
-    toast('Demande créée');
+    const data = await nikApi('create_deposit', {
+      amount,
+      phone,
+      provider,
+      country: depositCountry.iso || 'CI'
+    });
+    toast('Demande créée — en attente du lien de paiement');
     $('depAmount').value = '';
     await loadDepositHistory();
+    // Ne pas considérer comme payé. Ouvrir le lien seulement s’il est déjà fourni.
     if (data?.payment_url) {
       window.open(data.payment_url, '_blank');
     }
@@ -1444,30 +1610,40 @@ async function createDeposit() {
   }
 }
 
+function normalizeDepositStatus(d) {
+  let st = String(d.status || 'pending').toLowerCase();
+  if (d.link_expires_at && new Date(d.link_expires_at) < new Date()) {
+    if (st === 'pending' || st === 'pending_link' || st === 'payment_link_sent' || st === 'link_sent' || st === 'waiting_payment') {
+      st = 'expired';
+    }
+  }
+  return st;
+}
+
 async function loadDepositHistory() {
   const box = $('depositHistory');
   try {
     const { data, error } = await supabase.from('deposit_requests')
-      .select('id,amount,status,payment_url,link_expires_at,created_at,provider')
+      .select('id,amount,status,payment_url,link_expires_at,created_at,provider,phone')
       .eq('uid', currentUser.id)
       .order('created_at', { ascending: false })
-      .limit(30);
+      .limit(40);
     if (error) throw error;
     if (!data?.length) {
       box.innerHTML = '<div class="empty-state"><div class="ico">⬇️</div><p>Aucun dépôt</p></div>';
       return;
     }
     box.innerHTML = data.map(d => {
-      const expired = d.link_expires_at && new Date(d.link_expires_at) < new Date();
-      const st = expired && d.status === 'pending' ? 'expired' : d.status;
+      const st = normalizeDepositStatus(d);
+      const canOpen = d.payment_url && (st === 'payment_link_sent' || st === 'link_sent' || st === 'pending' || st === 'waiting_payment' || st === 'awaiting_proof');
       return `
         <div class="history-item">
           <div class="info">
             <strong>${money(d.amount)}</strong>
-            <span>${d.provider || ''} · ${new Date(d.created_at).toLocaleString('fr-FR')}</span>
-            ${d.payment_url && st === 'pending' ? `<br><a href="${esc(d.payment_url)}" target="_blank" rel="noopener" style="color:var(--green);font-weight:700;font-size:12px">Ouvrir le lien de paiement</a>` : ''}
+            <span>${esc(d.provider || '')} · ${new Date(d.created_at).toLocaleString('fr-FR')}</span>
+            ${canOpen ? `<br><a href="${esc(d.payment_url)}" target="_blank" rel="noopener" style="color:var(--green);font-weight:700;font-size:12px">Ouvrir le lien de paiement</a>` : ''}
           </div>
-          <span class="status-pill ${st}">${esc(st)}</span>
+          <span class="status-pill ${st}">${esc(statusLabel(st))}</span>
         </div>`;
     }).join('');
   } catch (e) {
@@ -1531,7 +1707,7 @@ async function loadWithdrawHistory() {
           <strong>${money(w.amount)}</strong>
           <span>${new Date(w.created_at).toLocaleString('fr-FR')}</span>
         </div>
-        <span class="status-pill ${w.status}">${esc(w.status)}</span>
+        <span class="status-pill ${w.status}">${esc(statusLabel(w.status))}</span>
       </div>
     `).join('');
   } catch (e) {
@@ -1549,7 +1725,6 @@ async function loadReferral() {
     $('refCount').textContent = data?.total || data?.count || (data?.referrals?.length || 0);
     $('refPending').textContent = data?.pending_amount ? money(data.pending_amount) : (data?.pending || 0);
     $('refSent').textContent = data?.sent_amount ? money(data.sent_amount) : (data?.sent || 0);
-
     const list = data?.referrals || data?.items || [];
     const box = $('refList');
     if (!list.length) {
@@ -1570,13 +1745,11 @@ async function loadReferral() {
   }
 }
 
-
-/* ---------- Payout accounts management ---------- */
+/* ---------- Payout accounts ---------- */
 async function openPayoutModal() {
   $('payoutModal').classList.remove('hidden');
   await refreshPayoutList();
 }
-
 async function refreshPayoutList() {
   const box = $('payoutList');
   if (!currentUser) { box.innerHTML = '<p class="text-muted">Connectez-vous</p>'; return; }
@@ -1603,9 +1776,8 @@ async function refreshPayoutList() {
     box.innerHTML = `<p class="text-muted">${esc(e.message)}</p>`;
   }
 }
-
 window._deletePayout = async (id) => {
-  if (!confirm('Supprimer ce compte ?')) return;
+  if (!(await confirmNik('Supprimer', 'Supprimer ce compte de réception ?', 'Supprimer'))) return;
   try {
     const { error } = await supabase.from('payout_accounts').delete().eq('id', id).eq('uid', currentUser.id);
     if (error) throw error;
@@ -1614,7 +1786,6 @@ window._deletePayout = async (id) => {
     await loadPayoutAccounts();
   } catch (e) { toast(e.message); }
 };
-
 async function addPayoutAccount() {
   const bank = $('payBank').value.trim();
   const holder = $('payHolder').value.trim();
@@ -1624,11 +1795,7 @@ async function addPayoutAccount() {
   if (!account || account.length < 6) { toast('Numéro de compte invalide'); return; }
   try {
     const { error } = await supabase.from('payout_accounts').insert({
-      uid: currentUser.id,
-      bank,
-      holder,
-      account,
-      country
+      uid: currentUser.id, bank, holder, account, country
     });
     if (error) throw error;
     toast('Compte ajouté');
@@ -1653,7 +1820,6 @@ async function doForgotPassword() {
   );
 }
 
-
 async function loadWalletActivity() {
   const box = $('walletHistory');
   if (!box || !currentUser) return;
@@ -1664,7 +1830,7 @@ async function loadWalletActivity() {
       supabase.from('investments').select('id,status,created_at,plans(name,price)').eq('uid', currentUser.id).order('created_at', { ascending: false }).limit(15)
     ]);
     const items = [];
-    (deps.data || []).forEach(d => items.push({ t: d.created_at, label: 'Dépôt', amount: d.amount, status: d.status }));
+    (deps.data || []).forEach(d => items.push({ t: d.created_at, label: 'Dépôt', amount: d.amount, status: normalizeDepositStatus(d) }));
     (wits.data || []).forEach(w => items.push({ t: w.created_at, label: 'Retrait', amount: w.amount, status: w.status }));
     (invs.data || []).forEach(i => items.push({ t: i.created_at, label: 'Invest. ' + (i.plans?.name || ''), amount: i.plans?.price, status: i.status }));
     items.sort((a, b) => new Date(b.t) - new Date(a.t));
@@ -1680,7 +1846,7 @@ async function loadWalletActivity() {
           <strong>${esc(x.label)} · ${money(x.amount)}</strong>
           <span>${x.t ? new Date(x.t).toLocaleString('fr-FR') : ''}</span>
         </div>
-        <span class="status-pill ${esc(x.status)}">${esc(x.status)}</span>
+        <span class="status-pill ${esc(x.status)}">${esc(statusLabel(x.status))}</span>
       </div>
     `).join('');
     box.innerHTML = markup;
@@ -1705,7 +1871,7 @@ function showPage(name) {
   if (name === 'plans') loadPlans();
   if (name === 'wallet') { loadBalances(); loadWalletActivity(); }
   if (name === 'referral') loadReferral();
-  if (name === 'deposit') loadDepositHistory();
+  if (name === 'deposit') { renderDepOperators(); loadDepositHistory(); }
   if (name === 'withdraw') { loadBalances(); loadPayoutAccounts(); loadWithdrawHistory(); }
 }
 
@@ -1727,11 +1893,12 @@ async function loadAdminStats() {
   try {
     const [users, deps, wits] = await Promise.all([
       supabase.from('members').select('uid', { count: 'exact', head: true }),
-      supabase.from('deposit_requests').select('id', { count: 'exact', head: true }).in('status', ['pending', 'proof_submitted']),
+      supabase.from('deposit_requests').select('id,status,link_expires_at').order('created_at', { ascending: false }).limit(200),
       supabase.from('withdrawals').select('id', { count: 'exact', head: true }).eq('status', 'pending')
     ]);
     $('admUsers').textContent = users.count ?? '—';
-    $('admDeposits').textContent = deps.count ?? '—';
+    const activeDeps = (deps.data || []).filter(d => DEPOSIT_ACTIVE_STATUSES.has(normalizeDepositStatus(d)));
+    $('admDeposits').textContent = activeDeps.length;
     $('admWithdrawals').textContent = wits.count ?? '—';
   } catch (e) { console.warn(e); }
 }
@@ -1742,59 +1909,86 @@ async function loadAdminDeposits() {
     const { data, error } = await supabase.from('deposit_requests')
       .select('id,uid,amount,status,payment_url,link_expires_at,created_at,phone,provider,proof_path')
       .order('created_at', { ascending: false })
-      .limit(50);
+      .limit(80);
     if (error) throw error;
-    const active = (data || []).filter(d => !['approved', 'rejected', 'expired'].includes(d.status) || d.status === 'proof_submitted');
-    if (!active.length) {
-      box.innerHTML = '<div class="empty-state">Aucune demande active</div>';
+    let rows = data || [];
+    if (adminDepFilter === 'active') {
+      rows = rows.filter(d => DEPOSIT_ACTIVE_STATUSES.has(normalizeDepositStatus(d)));
+    }
+    if (!rows.length) {
+      box.innerHTML = '<div class="empty-state">Aucune demande' + (adminDepFilter === 'active' ? ' à traiter' : '') + '</div>';
       return;
     }
-    box.innerHTML = active.map(d => `
-      <div class="admin-item">
+    box.innerHTML = rows.map(d => {
+      const st = normalizeDepositStatus(d);
+      const isClosed = DEPOSIT_CLOSED_STATUSES.has(st);
+      const showSendLink = !isClosed && (st === 'pending' || st === 'pending_link');
+      const showValidate = !isClosed && (st === 'proof_submitted' || st === 'payment_link_sent' || st === 'link_sent' || st === 'awaiting_proof' || st === 'waiting_payment' || st === 'pending');
+      const showRefuseProof = !isClosed && (st === 'proof_submitted' || st === 'awaiting_proof');
+      const showReject = !isClosed;
+      return `
+      <div class="admin-item" data-dep-id="${d.id}">
         <div class="admin-item-top">
           <div>
             <strong>${money(d.amount)}</strong>
-            <div class="admin-note">${esc(d.phone)} · ${esc(d.provider)} · ${new Date(d.created_at).toLocaleString('fr-FR')}</div>
+            <div class="admin-note">${esc(d.phone || '')} · ${esc(d.provider || '')} · ${new Date(d.created_at).toLocaleString('fr-FR')}</div>
+            <div class="admin-note">UID ${esc((d.uid || '').slice(0, 12))}…</div>
           </div>
-          <span class="status-pill ${d.status}">${esc(d.status)}</span>
+          <span class="status-pill ${st}">${esc(statusLabel(st))}</span>
         </div>
+        ${!isClosed ? `
         <div class="admin-actions">
-          <button onclick="window._admSendLink('${d.id}')">Envoyer lien</button>
-          <button onclick="window._admReviewDep('${d.id}','approved')">Valider</button>
-          <button class="danger" onclick="window._admReviewDep('${d.id}','rejected')">Refuser preuve</button>
-          <button class="secondary" onclick="window._admRejectDep('${d.id}')">Rejeter</button>
-        </div>
-      </div>
-    `).join('');
+          <button type="button" class="${showSendLink ? '' : 'secondary'}" onclick="window._admSendLink('${d.id}')"${showSendLink ? '' : ''}>Envoyer lien</button>
+          <button type="button" class="green" onclick="window._admReviewDep('${d.id}','approved')" ${showValidate ? '' : 'disabled'}>Valider paiement</button>
+          <button type="button" class="danger" onclick="window._admReviewDep('${d.id}','rejected')" ${showRefuseProof ? '' : ''}>Refuser preuve</button>
+          <button type="button" class="secondary" onclick="window._admRejectDep('${d.id}')">Rejeter demande</button>
+        </div>` : ''}
+      </div>`;
+    }).join('');
   } catch (e) {
     box.innerHTML = `<p class="admin-note">${esc(e.message)}</p>`;
   }
 }
 
 window._admSendLink = async (id) => {
-  const url = prompt('Lien de paiement ChocoPay / opérateur :');
-  if (!url) return;
+  const url = prompt('Lien de paiement (ChocoPay / opérateur) :');
+  if (!url || !url.trim()) return;
   try {
-    await nikApi('admin_send_deposit_link', { deposit_id: id, payment_url: url });
+    await nikApi('admin_send_deposit_link', { deposit_id: id, payment_url: url.trim() });
     toast('Lien envoyé');
-    loadAdminDeposits();
+    await loadAdminDeposits();
+    await loadAdminStats();
   } catch (e) { toast(e.message); }
 };
 window._admReviewDep = async (id, status) => {
-  if (!confirm(status === 'approved' ? 'Valider ce dépôt ?' : 'Refuser la preuve ?')) return;
+  const ok = await confirmNik(
+    status === 'approved' ? 'Valider le paiement' : 'Refuser la preuve',
+    status === 'approved'
+      ? 'Confirmer la validation ? Le solde dépôt sera crédité côté serveur.'
+      : 'Refuser la preuve de paiement ?',
+    status === 'approved' ? 'Valider' : 'Refuser'
+  );
+  if (!ok) return;
   try {
     await nikApi('review_deposit', { deposit_id: id, status });
     toast(status === 'approved' ? 'Dépôt validé' : 'Preuve refusée');
-    loadAdminDeposits();
-    loadAdminStats();
+    // Retrait immédiat de la liste « à traiter »
+    const card = document.querySelector(`[data-dep-id="${id}"]`);
+    if (card && adminDepFilter === 'active') card.remove();
+    await loadAdminDeposits();
+    await loadAdminStats();
   } catch (e) { toast(e.message); }
 };
 window._admRejectDep = async (id) => {
-  if (!confirm('Rejeter définitivement cette demande ?')) return;
+  const ok = await confirmNik('Rejeter la demande', 'Rejeter définitivement cette demande de dépôt ?', 'Rejeter');
+  if (!ok) return;
   try {
     await nikApi('admin_reject_deposit', { deposit_id: id });
     toast('Demande rejetée');
-    loadAdminDeposits();
+    const card = document.querySelector(`[data-dep-id="${id}"]`);
+    if (card && adminDepFilter === 'active') card.remove();
+    await loadAdminDeposits();
+    await loadAdminStats();
   } catch (e) { toast(e.message); }
 };
 
@@ -1810,23 +2004,28 @@ async function loadAdminWithdrawals() {
       <div class="admin-item">
         <div class="admin-item-top">
           <div><strong>${money(w.amount)}</strong><div class="admin-note">${esc(w.uid?.slice(0,12))}… · ${new Date(w.created_at).toLocaleString('fr-FR')}</div></div>
-          <span class="status-pill ${w.status}">${esc(w.status)}</span>
+          <span class="status-pill ${w.status}">${esc(statusLabel(w.status))}</span>
         </div>
         ${w.status === 'pending' ? `<div class="admin-actions">
-          <button onclick="window._admReviewWit('${w.id}','paid')">Marquer payé</button>
-          <button class="danger" onclick="window._admReviewWit('${w.id}','rejected')">Refuser</button>
+          <button type="button" class="green" onclick="window._admReviewWit('${w.id}','paid')">Marquer payé</button>
+          <button type="button" class="danger" onclick="window._admReviewWit('${w.id}','rejected')">Refuser</button>
         </div>` : ''}
       </div>
     `).join('') || '<div class="empty-state">Aucun retrait</div>';
   } catch (e) { box.innerHTML = `<p class="admin-note">${esc(e.message)}</p>`; }
 }
 window._admReviewWit = async (id, status) => {
-  if (!confirm(status === 'paid' ? 'Confirmer que le transfert manuel est fait ?' : 'Refuser ce retrait ?')) return;
+  const ok = await confirmNik(
+    status === 'paid' ? 'Marquer payé' : 'Refuser le retrait',
+    status === 'paid' ? 'Confirmer que le transfert manuel est effectué ?' : 'Refuser ce retrait ?',
+    status === 'paid' ? 'Marquer payé' : 'Refuser'
+  );
+  if (!ok) return;
   try {
     await nikApi('review_withdrawal', { withdrawal_id: id, status });
     toast(status === 'paid' ? 'Marqué payé' : 'Refusé');
-    loadAdminWithdrawals();
-    loadAdminStats();
+    await loadAdminWithdrawals();
+    await loadAdminStats();
   } catch (e) { toast(e.message); }
 };
 
@@ -1839,26 +2038,32 @@ async function loadAdminInvestments() {
       .limit(40);
     if (error) throw error;
     const pending = (data || []).filter(i => i.status === 'pending');
-    box.innerHTML = (pending.length ? pending : data || []).slice(0, 30).map(i => `
+    const list = pending.length ? pending : (data || []).slice(0, 30);
+    box.innerHTML = list.map(i => `
       <div class="admin-item">
         <div class="admin-item-top">
           <div><strong>${esc(i.plans?.name || 'Plan')}</strong><div class="admin-note">${money(i.plans?.price)} · ${esc(i.uid?.slice(0,12))}…</div></div>
-          <span class="status-pill ${i.status}">${esc(i.status)}</span>
+          <span class="status-pill ${i.status}">${esc(statusLabel(i.status))}</span>
         </div>
         ${i.status === 'pending' ? `<div class="admin-actions">
-          <button onclick="window._admReviewInv('${i.id}','approved')">Approuver</button>
-          <button class="danger" onclick="window._admReviewInv('${i.id}','rejected')">Refuser</button>
+          <button type="button" class="green" onclick="window._admReviewInv('${i.id}','approved')">Approuver</button>
+          <button type="button" class="danger" onclick="window._admReviewInv('${i.id}','rejected')">Refuser</button>
         </div>` : ''}
       </div>
     `).join('') || '<div class="empty-state">Aucun investissement</div>';
   } catch (e) { box.innerHTML = `<p class="admin-note">${esc(e.message)}</p>`; }
 }
 window._admReviewInv = async (id, status) => {
-  if (!confirm(status === 'approved' ? 'Approuver ?' : 'Refuser et restituer le solde dépôt ?')) return;
+  const ok = await confirmNik(
+    status === 'approved' ? 'Approuver' : 'Refuser',
+    status === 'approved' ? 'Approuver cet investissement ?' : 'Refuser et restituer le solde dépôt ?',
+    status === 'approved' ? 'Approuver' : 'Refuser'
+  );
+  if (!ok) return;
   try {
     await nikApi('review_investment', { investment_id: id, status });
     toast('Décision enregistrée');
-    loadAdminInvestments();
+    await loadAdminInvestments();
   } catch (e) { toast(e.message); }
 };
 
@@ -1874,7 +2079,7 @@ async function loadAdminPlans() {
           <span class="status-pill ${p.active ? 'active' : 'rejected'}">${p.active ? 'Actif' : 'Verrouillé'}</span>
         </div>
         <div class="admin-actions">
-          <button onclick="window._admTogglePlan('${p.id}', ${!p.active})">${p.active ? 'Verrouiller' : 'Activer'}</button>
+          <button type="button" onclick="window._admTogglePlan('${p.id}', ${!p.active})">${p.active ? 'Verrouiller' : 'Activer'}</button>
         </div>
       </div>
     `).join('') || '<div class="empty-state">Aucun plan</div>';
@@ -1884,7 +2089,7 @@ window._admTogglePlan = async (id, active) => {
   try {
     await nikApi('set_plan_active', { plan_id: id, active });
     toast(active ? 'Plan activé' : 'Plan verrouillé');
-    loadAdminPlans();
+    await loadAdminPlans();
   } catch (e) { toast(e.message); }
 };
 
@@ -1898,7 +2103,7 @@ $('btnCreatePlan')?.addEventListener('click', async () => {
     await nikApi('create_plan', { name, price, duration_days, daily_gain, active: true });
     toast('Plan créé');
     $('newPlanName').value = ''; $('newPlanPrice').value = ''; $('newPlanDuration').value = ''; $('newPlanGain').value = '';
-    loadAdminPlans();
+    await loadAdminPlans();
   } catch (e) { toast(e.message); }
 });
 
@@ -1910,7 +2115,6 @@ async function loadAdminMembers() {
       .order('created_at', { ascending: false })
       .limit(50);
     if (error) throw error;
-    // try wallets
     let wallets = {};
     try {
       const { data: w } = await supabase.from('member_wallets').select('uid,investment_balance,withdrawal_balance');
@@ -1953,7 +2157,7 @@ async function loadAdminCommissions() {
 }
 
 $('btnSendAllCommissions')?.addEventListener('click', async () => {
-  if (!confirm('Envoyer TOUTES les commissions en attente sur les soldes retrait ?')) return;
+  if (!(await confirmNik('Commissions', 'Envoyer TOUTES les commissions en attente sur les soldes retrait ?', 'Envoyer'))) return;
   try {
     const result = await nikApi('admin_send_all_referral_commissions', {});
     const box = $('admCommResult');
@@ -1966,7 +2170,7 @@ $('btnSendAllCommissions')?.addEventListener('click', async () => {
         ${result?.failures ? 'Échecs : ' + result.failures : ''}
       </div>`;
     toast('Commissions traitées');
-    loadAdminCommissions();
+    await loadAdminCommissions();
   } catch (e) { toast(e.message); }
 });
 
@@ -2045,17 +2249,25 @@ async function loadClientMessages() {
 function openCountryPicker(target) {
   countryTarget = target;
   const list = $('countryList');
+  const currentCode = (target === 'deposit' ? depositCountry : selectedCountry).code;
   list.innerHTML = COUNTRIES.map((c, i) => `
-    <button class="country-option ${c.code === selectedCountry.code ? 'selected' : ''}" data-idx="${i}">
+    <button class="country-option ${c.code === currentCode ? 'selected' : ''}" data-idx="${i}">
       <span>${c.flag} ${c.name}</span><span>${c.code}</span>
     </button>
   `).join('');
   list.querySelectorAll('.country-option').forEach(btn => {
     btn.addEventListener('click', () => {
-      selectedCountry = COUNTRIES[Number(btn.dataset.idx)];
-      const label = `${selectedCountry.flag} ${selectedCountry.code}`;
-      if (countryTarget === 'login') $('countryLabel').textContent = label;
-      else $('countryLabelReg').textContent = label;
+      const c = COUNTRIES[Number(btn.dataset.idx)];
+      if (countryTarget === 'deposit') {
+        depositCountry = c;
+        $('depCountryLabel').textContent = `${c.flag} ${c.name}`;
+        renderDepOperators();
+      } else {
+        selectedCountry = c;
+        const label = `${c.flag} ${c.code}`;
+        if (countryTarget === 'login') $('countryLabel').textContent = label;
+        else $('countryLabelReg').textContent = label;
+      }
       $('countryModal').classList.add('hidden');
     });
   });
@@ -2078,20 +2290,16 @@ async function init() {
     }
   } catch (e) {
     console.error(e);
-    // Ne bloque pas l’écran de connexion : l’utilisateur pourra réessayer au clic
     toast('Bibliothèque en cours de chargement… Réessayez de vous connecter.');
     $('authScreen').classList.remove('hidden');
   } finally {
     $('loader').classList.add('fade');
     setTimeout(() => $('loader').classList.add('hidden'), 500);
   }
-
-  // PWA
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').then(reg => { try { reg.update(); } catch (_) {} }).catch(() => {});
   }
 }
-
 
 /* ---------- PWA install ---------- */
 let deferredInstallPrompt = null;
@@ -2129,7 +2337,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btnForgot')?.addEventListener('click', doForgotPassword);
   $('btnInstallApp')?.addEventListener('click', async () => {
     if (!deferredInstallPrompt) {
-      toast('Installation non disponible ici. Utilisez le menu Chrome ⋮ → Installer l’application. Vérifiez que manifest.json et icons/ sont bien en ligne.');
+      toast('Installation non disponible ici. Utilisez le menu Chrome ⋮ → Installer l’application.');
       return;
     }
     deferredInstallPrompt.prompt();
@@ -2153,6 +2361,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   $('countryBtnLogin').addEventListener('click', () => openCountryPicker('login'));
   $('countryBtnReg').addEventListener('click', () => openCountryPicker('register'));
+  $('depCountryBtn')?.addEventListener('click', () => openCountryPicker('deposit'));
   $('countryModal').addEventListener('click', (e) => {
     if (e.target === $('countryModal')) $('countryModal').classList.add('hidden');
   });
@@ -2183,6 +2392,24 @@ document.addEventListener('DOMContentLoaded', () => {
   // Deposit / Withdraw
   bindBusyButton('btnCreateDeposit', createDeposit, 'Envoi en cours…');
   bindBusyButton('btnCreateWithdraw', createWithdraw, 'Envoi en cours…');
+  renderDepOperators();
+
+  // Admin deposit filters
+  $('depFilterActive')?.addEventListener('click', () => {
+    adminDepFilter = 'active';
+    $('depFilterActive').classList.add('active');
+    $('depFilterAll')?.classList.remove('active');
+    loadAdminDeposits();
+  });
+  $('depFilterAll')?.addEventListener('click', () => {
+    adminDepFilter = 'all';
+    $('depFilterAll').classList.add('active');
+    $('depFilterActive')?.classList.remove('active');
+    loadAdminDeposits();
+  });
+  $('btnRefreshDeposits')?.addEventListener('click', () => { loadAdminDeposits(); loadAdminStats(); });
+  $('btnRefreshWithdrawals')?.addEventListener('click', loadAdminWithdrawals);
+  $('btnRefreshInvest')?.addEventListener('click', loadAdminInvestments);
 
   // Referral copy
   $('btnCopyCode')?.addEventListener('click', () => copyText($('refCode').textContent));
