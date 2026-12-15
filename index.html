@@ -363,9 +363,13 @@ button:disabled { cursor: not-allowed; opacity: .55; filter: saturate(.7); }
 }
 .account-action:last-of-type { border-bottom: 0; }
 .account-action-ico {
-  width: 40px; height: 40px; border-radius: 12px; background: #eef7e8; color: #176b43;
-  display: grid; place-items: center; font-size: 18px; flex: none;
+  width: 48px; height: 48px; border-radius: 10px; background: #eef7e8; color: #176b43;
+  display: grid; place-items: center; flex: none; border: 1px solid #e5f0df;
 }
+.account-action-ico svg,.account-finance-btn svg,#btnPayoutAccounts svg,#btnSupport2 svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.account-finance-btn {gap:10px!important}
+.account-finance-btn svg {width:23px;height:23px;stroke-width:2.2}
+#btnPayoutAccounts,#btnSupport2 {display:flex;align-items:center;justify-content:center;gap:9px}
 .account-action span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; flex: 1; }
 .account-action b { font-size: 13px; }
 .account-action small { font-size: 11px; color: #879189; }
@@ -511,6 +515,13 @@ button:disabled { cursor: not-allowed; opacity: .55; filter: saturate(.7); }
 .welcome-dialog .dialog-body { padding: 10px 18px 14px; }
 .welcome-dialog .dialog-body strong { font-size: 16px; color: #176b43; }
 .welcome-dialog .dialog-body p { margin-top: 6px; font-size: 13px; }
+.welcome-dialog { max-height: min(88vh, 760px); display:flex; flex-direction:column; }
+.welcome-long-body { overflow-y:auto; text-align:left!important; padding:10px 20px 14px!important; }
+.welcome-long-body > strong {display:block;text-align:center;margin-bottom:8px}
+.welcome-explain {background:#f5f8f3;border:1px solid #e8efe5;border-radius:12px;padding:10px 12px;margin-top:9px;text-align:left}
+.welcome-explain b {display:block;color:#176b43;font-size:13px;margin-bottom:3px}
+.welcome-explain span {display:block;color:#53635a;font-size:12px;line-height:1.45}
+.welcome-long-body .welcome-trust-note {font-size:12px;line-height:1.45;color:#176b43;font-weight:700;text-align:center;margin-top:12px}
 .welcome-telegram {
   min-height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
   text-decoration: none; background: #eef5fb; color: #17669b; font-size: 13px; font-weight: 800;
@@ -788,14 +799,14 @@ button:disabled { cursor: not-allowed; opacity: .55; filter: saturate(.7); }
           <div><h3 id="accName">—</h3><p class="text-muted" id="accPhone" style="font-size:13px">—</p><span class="member-tag">MEMBRE NIK</span></div>
         </div>
         <div class="form-card" style="padding:8px 12px">
-          <button class="account-action" id="btnAbout"><span class="account-action-ico">ⓘ</span><span><b>À propos</b><small>Informations sur NIK</small></span><i>›</i></button>
-          <button class="account-action" id="btnPassword"><span class="account-action-ico">⌑</span><span><b>Mot de passe</b><small>Assistance pour la réinitialisation</small></span><i>›</i></button>
-          <button class="account-action" data-open-payout><span class="account-action-ico">▣</span><span><b>Comptes de retrait</b><small>Gérer vos moyens de réception</small></span><i>›</i></button>
-          <button class="account-action" id="btnAccountSupport"><span class="account-action-ico">☏</span><span><b>Service client</b><small>Chat NIK et Telegram</small></span><i>›</i></button>
-          <button class="primary-btn" data-go="deposit" style="margin-top:10px">Effectuer un dépôt</button>
-          <button class="secondary-btn" data-go="withdraw">Demander un retrait</button>
-          <button class="secondary-btn" id="btnPayoutAccounts" style="background:#edf2e9">Comptes de réception</button>
-          <button class="secondary-btn" id="btnSupport2" style="background:#111;color:var(--lime)">💬 Assistance</button>
+          <button class="account-action" id="btnAbout"><span class="account-action-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span><span><b>À propos</b><small>Informations sur NIK</small></span><i>›</i></button>
+          <button class="account-action" id="btnPassword"><span class="account-action-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/></svg></span><span><b>Mot de passe</b><small>Assistance pour la réinitialisation</small></span><i>›</i></button>
+          <button class="account-action" data-open-payout><span class="account-action-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M4 9h16m-12 6h4"/></svg></span><span><b>Comptes de retrait</b><small>Gérer vos moyens de réception</small></span><i>›</i></button>
+          <button class="account-action" id="btnAccountSupport"><span class="account-action-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4" height="7" rx="2"/><rect x="17" y="12" width="4" height="7" rx="2"/><path d="M17 19c-1 2-3 2-5 2"/></svg></span><span><b>Service client</b><small>Chat NIK et Telegram</small></span><i>›</i></button>
+          <button class="primary-btn account-finance-btn" data-go="deposit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5"/><path d="M4 19v2h16v-2"/></svg>Effectuer un dépôt</button>
+          <button class="secondary-btn account-finance-btn" data-go="withdraw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V8m-5 5 5-5 5 5"/><path d="M4 5V3h16v2"/></svg>Demander un retrait</button>
+          <button class="secondary-btn" id="btnPayoutAccounts" style="background:#edf2e9"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-13 5h4"/></svg>Comptes de réception</button>
+          <button class="secondary-btn" id="btnSupport2" style="background:#111;color:var(--lime)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg>Assistance</button>
         </div>
         <div class="form-card">
           <button class="btn btn-dark" id="btnLogout2" style="height:48px;font-size:14px">Se déconnecter</button>
@@ -1042,9 +1053,14 @@ button:disabled { cursor: not-allowed; opacity: .55; filter: saturate(.7); }
     <div class="dialog welcome-dialog">
       <div class="welcome-mark">NIK</div>
       <div class="dialog-head" id="welcomeTitle">Bienvenue chez NIK</div>
-      <div class="dialog-body">
+      <div class="dialog-body welcome-long-body">
         <strong id="welcomeName">Bonjour !</strong>
-        <p>Votre espace membre est prêt. Retrouvez vos soldes, vos plans et votre équipe depuis le menu.</p>
+        <p>Bienvenue dans votre espace NIK. Cette plateforme vous permet de gérer votre compte, de consulter vos opérations et de suivre votre activité depuis un seul endroit.</p>
+        <div class="welcome-explain"><b>Votre portefeuille</b><span>Le solde dépôt sert aux opérations de participation aux plans disponibles. Le solde retrait est séparé : il sert à recevoir les gains et montants validés. Ces deux soldes ont des usages distincts.</span></div>
+        <div class="welcome-explain"><b>Dépôts et retraits</b><span>Vous pouvez soumettre une demande, suivre son état et consulter son historique. Un dépôt n'est pris en compte qu'après vérification et validation selon la procédure de NIK. Une demande ou un lien de paiement ne signifie pas que le paiement est déjà confirmé.</span></div>
+        <div class="welcome-explain"><b>Plans et équipe</b><span>Consultez les plans présentés dans l'application et leurs conditions avant toute participation. La rubrique Équipe vous permet de suivre vos invitations et les commissions éventuelles affichées dans votre espace.</span></div>
+        <div class="welcome-explain"><b>Votre sécurité</b><span>Utilisez uniquement les informations et moyens de paiement affichés dans votre compte. Ne communiquez jamais votre mot de passe, vos codes de vérification ou vos données confidentielles. En cas de doute, contactez le service client depuis l'application.</span></div>
+        <p class="welcome-trust-note">Prenez le temps de lire les informations de chaque opération et de vérifier son statut dans l'historique. NIK vous souhaite une excellente expérience.</p>
       </div>
       <div class="dialog-actions">
         <a href="https://t.me/+drZx9bD15u43MTg0" target="_blank" rel="noopener" class="welcome-telegram">✈ Rejoindre notre canal Telegram</a>
