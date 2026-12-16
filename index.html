@@ -622,6 +622,24 @@ button:disabled { cursor: not-allowed; opacity: .55; filter: saturate(.7); }
 #payCountryChoices .op-chip,#payBankChoices .op-chip,#witAccountChoices .op-chip{min-width:0;justify-content:center;text-align:center;flex-direction:column;overflow-wrap:anywhere}
 #payCountryChoices .op-chip small,#witAccountChoices .op-chip small{font-size:10px;color:#738078;overflow-wrap:anywhere}
 #payCountryChoices .op-chip.selected,#payBankChoices .op-chip.selected,#witAccountChoices .op-chip.selected{border-color:var(--green);background:#efffd0}
+
+/* ChocoPay onboarding gate — NIK custom UI */
+.choco-gate-back{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(7,24,18,.72);backdrop-filter:blur(5px)}
+.choco-gate-back.hidden{display:none!important}
+.choco-gate{width:min(100%,460px);max-height:90vh;overflow:auto;background:#fff;border-radius:24px;box-shadow:0 24px 70px rgba(0,0,0,.28);padding:24px;color:#14251d}
+.choco-gate-mark{width:58px;height:58px;border-radius:18px;background:#eff8d8;color:#176b46;display:grid;place-items:center;font-size:28px;font-weight:900;margin-bottom:14px}
+.choco-gate h2{font-size:21px;line-height:1.25;margin:0 0 10px;color:#123d2b}
+.choco-gate p{font-size:14px;line-height:1.55;color:#5b6861;margin:0 0 14px}
+.choco-gate-steps{background:#f5f8f2;border-radius:15px;padding:14px 16px;margin:14px 0 18px}
+.choco-gate-steps ol{margin:0;padding-left:20px;color:#34483d;font-size:13px;line-height:1.65}
+.choco-gate-actions{display:grid;grid-template-columns:1fr;gap:10px}
+.choco-gate-actions button,.choco-gate-actions a{width:100%;min-height:50px;border:0;border-radius:13px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px 16px;font-weight:800;font-size:14px;text-decoration:none;cursor:pointer}
+.choco-gate-create{background:#126b48;color:#fff}
+.choco-gate-continue{background:#dfff55;color:#172116}
+.choco-gate-cancel{background:#eef2ed;color:#3e4d44}
+.choco-gate-note{font-size:11px!important;margin:12px 0 0!important;text-align:center;color:#7a857e!important}
+@media(min-width:520px){.choco-gate{padding:28px}}
+
 </style>
 </head>
 <body>
@@ -1139,6 +1157,30 @@ button:disabled { cursor: not-allowed; opacity: .55; filter: saturate(.7); }
         </div>
         <button class="btn btn-ghost mt-8" id="btnClosePayout" type="button">Fermer</button>
       </div>
+    </div>
+  </div>
+
+
+  <div class="choco-gate-back hidden" id="chocoPayGate" role="dialog" aria-modal="true" aria-labelledby="chocoGateTitle">
+    <div class="choco-gate">
+      <div class="choco-gate-mark" aria-hidden="true">₵</div>
+      <h2 id="chocoGateTitle">Un compte ChocoPay est nécessaire</h2>
+      <p>Pour effectuer une demande de dépôt sur NIK, vous devez d'abord posséder un compte ChocoPay. Créez votre compte, puis revenez ici pour continuer votre dépôt.</p>
+      <div class="choco-gate-steps">
+        <ol>
+          <li>Appuyez sur « Créer un compte ChocoPay ».</li>
+          <li>Sur le site ChocoPay, choisissez l'inscription proposée.</li>
+          <li>Si « Continuer avec Google » est proposé, sélectionnez le compte Google que vous souhaitez utiliser.</li>
+          <li>Terminez l'inscription, puis revenez dans NIK.</li>
+          <li>Appuyez sur « J'ai créé mon compte, continuer ».</li>
+        </ol>
+      </div>
+      <div class="choco-gate-actions">
+        <a class="choco-gate-create" id="chocoPayCreateLink" href="https://www.tchokopay.com/fr" target="_blank" rel="noopener noreferrer">Créer un compte ChocoPay ↗</a>
+        <button class="choco-gate-continue" id="chocoPayContinue" type="button">J'ai créé mon compte, continuer</button>
+        <button class="choco-gate-cancel" id="chocoPayLater" type="button">Pas maintenant</button>
+      </div>
+      <p class="choco-gate-note">NIK ne vérifie pas automatiquement la création du compte ChocoPay : cette étape repose sur votre confirmation.</p>
     </div>
   </div>
 
@@ -2055,7 +2097,15 @@ async function loadWalletActivity() {
 }
 
 /* ---------- Navigation ---------- */
-function showPage(name) {
+function showPage(name, skipChocoGate = false) {
+  if (name === 'deposit' && !skipChocoGate) {
+    let confirmed = false;
+    try { confirmed = localStorage.getItem('nik_chocopay_account_confirmed_v1') === 'yes'; } catch (_) {}
+    if (!confirmed) {
+      $('chocoPayGate')?.classList.remove('hidden');
+      return;
+    }
+  }
   document.querySelectorAll('.client-shell .page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.bottom-nav .nav-item').forEach(n => n.classList.remove('active'));
   const page = $('page-' + name);
@@ -2553,6 +2603,17 @@ document.addEventListener('DOMContentLoaded', () => {
   $('depCountryBtn')?.addEventListener('click', () => openCountryPicker('deposit'));
   $('countryModal').addEventListener('click', (e) => {
     if (e.target === $('countryModal')) $('countryModal').classList.add('hidden');
+  });
+
+  // ChocoPay prerequisite before entering the deposit workflow.
+  $('chocoPayContinue')?.addEventListener('click', () => {
+    try { localStorage.setItem('nik_chocopay_account_confirmed_v1', 'yes'); } catch (_) {}
+    $('chocoPayGate')?.classList.add('hidden');
+    showPage('deposit', true);
+  });
+  $('chocoPayLater')?.addEventListener('click', () => $('chocoPayGate')?.classList.add('hidden'));
+  $('chocoPayGate')?.addEventListener('click', e => {
+    if (e.target === $('chocoPayGate')) $('chocoPayGate').classList.add('hidden');
   });
 
   // Nav
