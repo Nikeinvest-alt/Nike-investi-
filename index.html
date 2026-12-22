@@ -2248,23 +2248,28 @@ window._admRejectDep = async (id) => {
 async function loadAdminWithdrawals() {
   const box = $('admWithdrawList');
   try {
-    const { data, error } = await supabase.from('withdrawals')
-      .select('id,uid,amount,status,created_at')
-      .order('created_at', { ascending: false })
-      .limit(40);
-    if (error) throw error;
-    box.innerHTML = (data || []).map(w => `
+    const result = await nikApi('admin_withdrawals_list', {});
+    const rows = result?.withdrawals || [];
+    box.innerHTML = rows.map(w => {
+      const member = w.member || {};
+      const account = w.payout_accounts || {};
+      return `
       <div class="admin-item">
         <div class="admin-item-top">
-          <div><strong>${money(w.amount)}</strong><div class="admin-note">${esc(w.uid?.slice(0,12))}… · ${new Date(w.created_at).toLocaleString('fr-FR')}</div></div>
-          <span class="status-pill ${w.status}">${esc(statusLabel(w.status))}</span>
+          <div>
+            <strong>${money(w.amount)}</strong>
+            <div class="admin-note">${esc(member.display_name || member.phone || w.uid || 'Membre')} · ${esc(member.phone || '')}</div>
+            <div class="admin-note">${new Date(w.created_at).toLocaleString('fr-FR')} · UID ${esc((w.uid || '').slice(0,12))}…</div>
+            <div class="admin-note">Paiement : ${esc([account.bank,account.holder,account.account,account.country].filter(Boolean).join(' · ') || 'Coordonnées indisponibles')}</div>
+          </div>
+          <span class="status-pill ${esc(w.status)}">${esc(statusLabel(w.status))}</span>
         </div>
         ${w.status === 'pending' ? `<div class="admin-actions">
           <button type="button" class="green" onclick="window._admReviewWit('${w.id}','paid')">Marquer payé</button>
           <button type="button" class="danger" onclick="window._admReviewWit('${w.id}','rejected')">Refuser</button>
         </div>` : ''}
-      </div>
-    `).join('') || '<div class="empty-state">Aucun retrait</div>';
+      </div>`;
+    }).join('') || '<div class="empty-state">Aucun retrait</div>';
   } catch (e) { box.innerHTML = `<p class="admin-note">${esc(e.message)}</p>`; }
 }
 window._admReviewWit = async (id, status) => {
@@ -2348,30 +2353,63 @@ async function loadAdminMembers() {
   const box = $('admMemberList');
   try {
     const { data, error } = await supabase.from('members')
-      .select('uid,phone,full_name,created_at')
+      .select('uid,phone,display_name,created_at,account_status,status_reason')
       .order('created_at', { ascending: false })
-      .limit(50);
+      .limit(100);
     if (error) throw error;
     let wallets = {};
-    try {
-      const { data: w } = await supabase.from('member_wallets').select('uid,investment_balance,withdrawal_balance');
-      (w || []).forEach(x => { wallets[x.uid] = x; });
-    } catch (_) {}
+    const { data: w, error: walletError } = await supabase.from('member_wallets')
+      .select('uid,investment_balance,withdrawal_balance');
+    if (walletError) throw walletError;
+    (w || []).forEach(x => { wallets[x.uid] = x; });
     box.innerHTML = (data || []).map(m => {
-      const w = wallets[m.uid] || {};
+      const wallet = wallets[m.uid] || {};
+      const status = m.account_status || 'active';
+      const statusText = status === 'banned' ? 'Banni' : status === 'blocked' ? 'Bloqué' : 'Actif';
       return `
         <div class="admin-item">
           <div class="admin-item-top">
             <div>
-              <strong>${esc(m.full_name || m.phone || m.uid?.slice(0, 12))}</strong>
-              <div class="admin-note">${esc(m.phone)} · ${m.created_at ? new Date(m.created_at).toLocaleDateString('fr-FR') : ''}</div>
-              <div class="admin-note">Dépôt : ${money(w.investment_balance)} · Retrait : ${money(w.withdrawal_balance)}</div>
+              <strong>${esc(m.display_name || m.phone || m.uid?.slice(0, 12))}</strong>
+              <div class="admin-note">${esc(m.phone || '')} · ${m.created_at ? new Date(m.created_at).toLocaleDateString('fr-FR') : ''}</div>
+              <div class="admin-note">UID : ${esc(m.uid)}</div>
+              <div class="admin-note">État : <b>${statusText}</b>${m.status_reason ? ' · ' + esc(m.status_reason) : ''}</div>
+              <div class="admin-note">Dépôt : ${money(wallet.investment_balance)} · Retrait : ${money(wallet.withdrawal_balance)}</div>
             </div>
+          </div>
+          <div class="admin-actions">
+            ${status === 'active'
+              ? `<button type="button" class="secondary" onclick="window._admSetMemberStatus('${m.uid}','blocked')">Bloquer 30 j</button><button type="button" class="danger" onclick="window._admSetMemberStatus('${m.uid}','banned')">Bannir</button>`
+              : `<button type="button" class="green" onclick="window._admSetMemberStatus('${m.uid}','active')">Réactiver</button>`}
+            <button type="button" class="danger" onclick="window._admClearMemberBalance('${m.uid}','investment')">Mettre solde dépôt à zéro</button>
+            <button type="button" class="danger" onclick="window._admClearMemberBalance('${m.uid}','withdrawal')">Mettre solde retrait à zéro</button>
           </div>
         </div>`;
     }).join('') || '<div class="empty-state">Aucun membre</div>';
   } catch (e) { box.innerHTML = `<p class="admin-note">${esc(e.message)}</p>`; }
 }
+
+window._admSetMemberStatus = async (uid, status) => {
+  const labels = { active: 'réactiver', blocked: 'bloquer pendant 30 jours', banned: 'bannir' };
+  const ok = await confirmNik('Gestion du membre', 'Confirmer : ' + labels[status] + ' ce compte ? La session du membre sera bloquée côté authentification.', 'Confirmer');
+  if (!ok) return;
+  try {
+    await nikApi('admin_set_member_status', { uid, status });
+    toast(status === 'active' ? 'Compte réactivé' : status === 'blocked' ? 'Compte bloqué' : 'Compte banni');
+    await loadAdminMembers();
+  } catch (e) { toast(e.message || 'Action impossible'); }
+};
+
+window._admClearMemberBalance = async (uid, bucket) => {
+  const label = bucket === 'investment' ? 'solde dépôt' : 'solde retrait';
+  const ok = await confirmNik('Remise à zéro du solde', 'Attention : mettre le ' + label + ' à zéro ? Cette opération sera inscrite dans le journal comptable.', 'Mettre à zéro');
+  if (!ok) return;
+  try {
+    await nikApi('admin_set_wallet_balance', { uid, bucket, amount: 0 });
+    toast('Solde remis à zéro');
+    await loadAdminMembers();
+  } catch (e) { toast(e.message || 'Modification impossible'); }
+};
 
 async function loadAdminCommissions() {
   try {
