@@ -2248,21 +2248,40 @@ window._admRejectDep = async (id) => {
 async function loadAdminWithdrawals() {
   const box = $('admWithdrawList');
   try {
-    const result = await nikApi('admin_withdrawals_list', {});
-    const rows = result?.withdrawals || [];
-    box.innerHTML = rows.map(w => {
-      const member = w.member || {};
-      const account = w.payout_accounts || {};
+    const { data: withdrawals, error } = await supabase.from('withdrawals')
+      .select('id,uid,amount,status,created_at,account_id')
+      .order('created_at', { ascending: false })
+      .limit(40);
+    if (error) throw error;
+
+    const uids = [...new Set((withdrawals || []).map(w => w.uid).filter(Boolean))];
+    const [membersResult, accountsResult] = await Promise.all([
+      uids.length ? supabase.from('members').select('uid,phone').in('uid', uids) : Promise.resolve({data:[],error:null}),
+      uids.length ? supabase.from('payout_accounts').select('id,uid,bank,holder,account,country').in('uid', uids) : Promise.resolve({data:[],error:null})
+    ]);
+    if (membersResult.error) throw membersResult.error;
+    if (accountsResult.error) throw accountsResult.error;
+
+    const membersByUid = Object.fromEntries((membersResult.data || []).map(m => [m.uid, m]));
+    const accountsById = Object.fromEntries((accountsResult.data || []).map(a => [a.id, a]));
+    const accountsByUid = {};
+    (accountsResult.data || []).forEach(a => { (accountsByUid[a.uid] ||= []).push(a); });
+
+    box.innerHTML = (withdrawals || []).map(w => {
+      const member = membersByUid[w.uid] || {};
+      const account = accountsById[w.account_id] || (accountsByUid[w.uid] || [])[0] || {};
       return `
       <div class="admin-item">
         <div class="admin-item-top">
-          <div>
-            <strong>${money(w.amount)}</strong>
-            <div class="admin-note">${esc(member.display_name || member.phone || w.uid || 'Membre')} · ${esc(member.phone || '')}</div>
-            <div class="admin-note">${new Date(w.created_at).toLocaleString('fr-FR')} · UID ${esc((w.uid || '').slice(0,12))}…</div>
-            <div class="admin-note">Paiement : ${esc([account.bank,account.holder,account.account,account.country].filter(Boolean).join(' · ') || 'Coordonnées indisponibles')}</div>
-          </div>
+          <div><strong>${money(w.amount)}</strong><div class="admin-note">${new Date(w.created_at).toLocaleString('fr-FR')}</div></div>
           <span class="status-pill ${esc(w.status)}">${esc(statusLabel(w.status))}</span>
+        </div>
+        <div class="admin-note" style="margin-top:10px">
+          <b>Membre :</b> ${esc(member.phone || 'Téléphone non renseigné')}<br>
+          <b>Titulaire :</b> ${esc(account.holder || 'Non renseigné')}<br>
+          <b>Opérateur / banque :</b> ${esc(account.bank || 'Non renseigné')}<br>
+          <b>Numéro de paiement :</b> <strong>${esc(account.account || 'Non renseigné')}</strong><br>
+          <b>Pays :</b> ${esc(account.country || 'Non renseigné')}
         </div>
         ${w.status === 'pending' ? `<div class="admin-actions">
           <button type="button" class="green" onclick="window._admReviewWit('${w.id}','paid')">Marquer payé</button>
@@ -2352,64 +2371,32 @@ $('btnCreatePlan')?.addEventListener('click', async () => {
 async function loadAdminMembers() {
   const box = $('admMemberList');
   try {
+    // La table members ne possède pas de colonne full_name dans le schéma actuellement utilisé.
     const { data, error } = await supabase.from('members')
-      .select('uid,phone,display_name,created_at,account_status,status_reason')
+      .select('uid,phone,created_at')
       .order('created_at', { ascending: false })
       .limit(100);
     if (error) throw error;
-    let wallets = {};
-    const { data: w, error: walletError } = await supabase.from('member_wallets')
+    const { data: walletRows, error: walletError } = await supabase.from('member_wallets')
       .select('uid,investment_balance,withdrawal_balance');
     if (walletError) throw walletError;
-    (w || []).forEach(x => { wallets[x.uid] = x; });
+    const wallets = Object.fromEntries((walletRows || []).map(w => [w.uid, w]));
     box.innerHTML = (data || []).map(m => {
-      const wallet = wallets[m.uid] || {};
-      const status = m.account_status || 'active';
-      const statusText = status === 'banned' ? 'Banni' : status === 'blocked' ? 'Bloqué' : 'Actif';
+      const w = wallets[m.uid] || {};
       return `
         <div class="admin-item">
           <div class="admin-item-top">
             <div>
-              <strong>${esc(m.display_name || m.phone || m.uid?.slice(0, 12))}</strong>
-              <div class="admin-note">${esc(m.phone || '')} · ${m.created_at ? new Date(m.created_at).toLocaleDateString('fr-FR') : ''}</div>
-              <div class="admin-note">UID : ${esc(m.uid)}</div>
-              <div class="admin-note">État : <b>${statusText}</b>${m.status_reason ? ' · ' + esc(m.status_reason) : ''}</div>
-              <div class="admin-note">Dépôt : ${money(wallet.investment_balance)} · Retrait : ${money(wallet.withdrawal_balance)}</div>
+              <strong>${esc(m.phone || 'Téléphone non renseigné')}</strong>
+              <div class="admin-note">Identifiant : ${esc(m.uid || '—')}</div>
+              <div class="admin-note">Inscription : ${m.created_at ? new Date(m.created_at).toLocaleDateString('fr-FR') : '—'}</div>
+              <div class="admin-note">Solde dépôt : ${money(w.investment_balance)} · Solde retrait : ${money(w.withdrawal_balance)}</div>
             </div>
-          </div>
-          <div class="admin-actions">
-            ${status === 'active'
-              ? `<button type="button" class="secondary" onclick="window._admSetMemberStatus('${m.uid}','blocked')">Bloquer 30 j</button><button type="button" class="danger" onclick="window._admSetMemberStatus('${m.uid}','banned')">Bannir</button>`
-              : `<button type="button" class="green" onclick="window._admSetMemberStatus('${m.uid}','active')">Réactiver</button>`}
-            <button type="button" class="danger" onclick="window._admClearMemberBalance('${m.uid}','investment')">Mettre solde dépôt à zéro</button>
-            <button type="button" class="danger" onclick="window._admClearMemberBalance('${m.uid}','withdrawal')">Mettre solde retrait à zéro</button>
           </div>
         </div>`;
     }).join('') || '<div class="empty-state">Aucun membre</div>';
   } catch (e) { box.innerHTML = `<p class="admin-note">${esc(e.message)}</p>`; }
 }
-
-window._admSetMemberStatus = async (uid, status) => {
-  const labels = { active: 'réactiver', blocked: 'bloquer pendant 30 jours', banned: 'bannir' };
-  const ok = await confirmNik('Gestion du membre', 'Confirmer : ' + labels[status] + ' ce compte ? La session du membre sera bloquée côté authentification.', 'Confirmer');
-  if (!ok) return;
-  try {
-    await nikApi('admin_set_member_status', { uid, status });
-    toast(status === 'active' ? 'Compte réactivé' : status === 'blocked' ? 'Compte bloqué' : 'Compte banni');
-    await loadAdminMembers();
-  } catch (e) { toast(e.message || 'Action impossible'); }
-};
-
-window._admClearMemberBalance = async (uid, bucket) => {
-  const label = bucket === 'investment' ? 'solde dépôt' : 'solde retrait';
-  const ok = await confirmNik('Remise à zéro du solde', 'Attention : mettre le ' + label + ' à zéro ? Cette opération sera inscrite dans le journal comptable.', 'Mettre à zéro');
-  if (!ok) return;
-  try {
-    await nikApi('admin_set_wallet_balance', { uid, bucket, amount: 0 });
-    toast('Solde remis à zéro');
-    await loadAdminMembers();
-  } catch (e) { toast(e.message || 'Modification impossible'); }
-};
 
 async function loadAdminCommissions() {
   try {
